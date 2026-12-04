@@ -744,7 +744,9 @@ _CHARTS: "OrderedDict[str, Dict[str, Any]]" = OrderedDict(
             "table",
             _spec(
                 "表格：明细表（columns）或按 groupby 汇总后的汇总表，适合字段多、"
-                "无法用单图表达时。",
+                "无法用单图表达时。groupby 写成 "
+                '{"columns":["维度列"],"value":"数值列","agg":"sum"}；'
+                "明细表不要同时传 groupby。",
                 [],
                 (),
                 [("columns", ("strlist", "any")), ("groupby", "json"),
@@ -1501,43 +1503,80 @@ def _normalise_one(
 
     if chart == "table":
         cols = params.get("columns")
+        if isinstance(cols, str):
+            cols = [cols]
         gb = params.get("groupby")
         if isinstance(gb, str):
             gb = [gb]
+
+        def _numeric_col() -> Optional[str]:
+            for c in (cols or []):
+                if c in df and column_kind(df[c]) == "num":
+                    return c
+            return _pick_column(df, ("num",))
+
         if isinstance(gb, dict):
-            dims = gb.get("columns") or gb.get("by") or gb.get("dims")
-            dims = dims if isinstance(dims, (list, tuple)) else [dims]
-            dims = [c for c in (_match_column(df, d) for d in dims if d) if c]
+            # 支持两种写法：
+            #   框架原生 {"columns": ["大区"], "value": "销售额", "agg": "sum"}
+            #   模型常见的 {"大区": "sum"} / {"大区": "销售额"}
             value = gb.get("value")
             vcol = _match_column(df, value) if value else None
-            if vcol is None and cols:
-                for c in cols:
-                    if c in df and column_kind(df[c]) == "num":
-                        vcol = c
-                        break
-            agg = gb.get("agg") or "sum"
-            clean_gb = {"columns": dims}
-            if vcol:
-                clean_gb["value"] = vcol
-                clean_gb["agg"] = agg if agg in AGGS else "sum"
-            gb = clean_gb
-        elif isinstance(gb, (list, tuple)):
-            vcol = None
-            if cols:
-                for c in cols:
-                    if c in df and column_kind(df[c]) == "num":
-                        vcol = c
-                        break
+            agg = gb.get("agg")
+            dims = gb.get("columns") or gb.get("by") or gb.get("dims")
+            dims_list: List[str] = []
+            if dims is None:
+                for k, v in gb.items():
+                    if str(k).lower() in ("value", "agg", "columns", "by", "dims"):
+                        continue
+                    c = _match_column(df, k)
+                    if c is None:
+                        continue
+                    dims_list.append(c)
+                    if isinstance(v, str) and v.lower() in AGGS:
+                        agg = agg or v
+                    elif isinstance(v, str):
+                        vc = _match_column(df, v)
+                        if vc is not None and column_kind(df[vc]) == "num":
+                            vcol = vcol or vc
+            else:
+                ds = dims if isinstance(dims, (list, tuple)) else [dims]
+                dims_list = [c for c in (_match_column(df, d) for d in ds if d) if c]
+            # 维度列去重且保持顺序
+            dims_list = list(dict.fromkeys(dims_list))
             if vcol is None:
-                vcol = _pick_column(df, ("num",))
-            gb = {"columns": list(gb)}
-            if vcol:
-                gb["value"] = vcol
-                gb["agg"] = "sum"
+                vcol = _numeric_col()
+            if dims_list:
+                clean_gb = {"columns": dims_list[:4]}
+                if vcol:
+                    clean_gb["value"] = vcol
+                    clean_gb["agg"] = agg if agg in AGGS else "sum"
+                else:
+                    clean_gb["agg"] = "count"
+                gb = clean_gb
+            else:
+                # 没解析出分组维度：退回明细表，别让 table 报错
+                warnings.append("表格的 groupby 没解析出分组列，已改为明细表。")
+                gb = None
+        elif isinstance(gb, (list, tuple)):
+            dims_list = [c for c in (_match_column(df, d) for d in gb if d) if c]
+            dims_list = list(dict.fromkeys(dims_list))
+            if dims_list:
+                vcol = _numeric_col()
+                gb = {"columns": dims_list[:4]}
+                if vcol:
+                    gb["value"] = vcol
+                    gb["agg"] = "sum"
+                else:
+                    gb["agg"] = "count"
+            else:
+                gb = None
         if gb:
             params["groupby"] = gb
             if cols:
-                warnings.append("表格同时给了 columns 和 groupby，已按汇总表生成。")
+                warnings.append(
+                    "表格同时给了 columns 和 groupby，已按汇总表生成（value=%s）。"
+                    % (gb.get("value") or "count")
+                )
                 params.pop("columns", None)
         bar = params.get("bar")
         if isinstance(bar, str) and bar.strip().lower() in ("true", "yes", "1"):
@@ -1790,7 +1829,9 @@ class Suggestion:
         if len(self.charts) == 1:
             self.charts[0].show()
             return
-        from .render import show as _show
+        # 注意：show() 在包级 __init__ 里（render 模块只有 streamlit_show），
+        # 这里延迟导入，避免模块加载期的循环依赖。
+        from . import show as _show
 
         _show(
             *self.charts,

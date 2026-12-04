@@ -90,3 +90,41 @@ def test_suggest_demo_shows_chart_and_code():
         assert 'x="大区"' in at.code[0].value
     finally:
         S._chat_completion = original
+
+
+def test_suggest_demo_multi_dashboard_with_kpi_drill_link():
+    """多图看板：KPI + 趋势 + 下钻柱状图，同一 link 联动。"""
+    plan = {
+        "title": "销售总览",
+        "desc": "KPI、趋势与下钻联动",
+        "cols": 2,
+        "reason": "先总览再拆解",
+        "charts": [
+            {"chart": "kpi", "params": {"value": "销售额", "agg": "sum", "label": "总销售额", "link": "g1"}},
+            {"chart": "line", "params": {"x": "日期", "y": "销售额", "agg": "sum", "link": "g1"}},
+            {"chart": "bar", "params": {"x": "大区", "y": "销售额", "drill": ["大区", "省份"], "link": "g1"}},
+        ],
+    }
+    original = S._chat_completion
+
+    def fake(*args, **kwargs):
+        return json.dumps(plan, ensure_ascii=False)
+
+    S._chat_completion = fake
+    try:
+        at = AppTest.from_file(
+            os.path.join(ROOT, "examples", "streamlit_suggest.py"),
+            default_timeout=120,
+        )
+        at.run()
+        at.text_input[0].input("sk-test")
+        at.button[0].click().run()
+        assert not at.exception, [e.message for e in at.exception]
+        assert not at.error, [e.value for e in at.error]
+        assert at.code, "没有渲染源码"
+        code = at.code[0].value
+        assert "edv.kpi(" in code and "edv.show(" in code
+        assert 'drill=["大区", "省份"]' in code
+        assert 'link="g1"' in code
+    finally:
+        S._chat_completion = original

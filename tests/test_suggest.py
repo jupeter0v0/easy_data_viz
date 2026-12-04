@@ -169,6 +169,35 @@ class SuggestTest(unittest.TestCase):
         self.assertEqual(result.chart_type, "treemap")
         self.assertEqual(result.plan["params"]["path"], ["大区", "产品"])
 
+    def test_table_groupby_plain_mapping(self):
+        """模型常见的 {"大区": "sum"} 写法也要能生成汇总表。"""
+        plan = {
+            "chart": "table",
+            "params": {"groupby": {"大区": "sum"}},
+        }
+        with mock.patch.object(S, "_chat_completion", _fake_plan(plan)):
+            result = edv.suggest(_df(), "汇总大区", show=False)
+        self.assertEqual(result.chart_type, "table")
+        gb = result.plan["params"]["groupby"]
+        self.assertEqual(gb["columns"], ["大区"])
+        self.assertEqual(gb["agg"], "sum")
+
+    def test_table_columns_plus_groupby(self):
+        plan = {
+            "chart": "table",
+            "params": {
+                "columns": ["销售额", "利润"],
+                "groupby": {"columns": ["大区", "渠道"], "agg": "mean"},
+            },
+        }
+        with mock.patch.object(S, "_chat_completion", _fake_plan(plan)):
+            result = edv.suggest(_df(), "各渠道汇总", show=False)
+        params = result.plan["params"]
+        self.assertNotIn("columns", params)  # 汇总表由 groupby 取代
+        self.assertEqual(params["groupby"]["columns"], ["大区", "渠道"])
+        self.assertEqual(params["groupby"]["agg"], "mean")
+        self.assertIn("销售额", params["groupby"]["value"])
+
     def test_custom_data_desc_is_used(self):
         seen = {}
 
