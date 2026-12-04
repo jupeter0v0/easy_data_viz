@@ -33,6 +33,8 @@ NON_CHART = {
     "Follow",
     # column() 的辅助函数，文档在 docs/api/column.md 的「返回值」小节
     "column_table", "reset_columns", "column_spec",
+    # AI 选图入口的配套对象，文档在 docs/api/suggest.md
+    "Suggestion", "init_llm", "llm_config", "describe_dataframe",
 }
 
 

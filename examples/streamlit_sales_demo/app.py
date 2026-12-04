@@ -254,4 +254,4 @@ with st.expander("这个 Demo 用到了哪些能力？"):
     )
 
 with st.expander("查看明细数据（前 100 行）"):
-    st.dataframe(df.head(100), use_container_width=True, height=420)
+    st.dataframe(df.head(100), width="stretch", height=420)

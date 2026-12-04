@@ -44,6 +44,7 @@ edv.bar(df, x="大区", y="销售额", color="产品").show()
 | **Streamlit 兼容** | 优先 `st.components.v2`（无 iframe、自动高度、点击回传 Python），旧版自动回退 `components.v1.html` |
 | **离线可用** | ECharts 与全部运行时内联进 HTML，单文件即可发给别人；不依赖 CDN |
 | **源码随图** | gallery 里每张卡片右上角「代码」可展开生成该图的完整 Python 代码，支持一键复制 |
+| **AI 选图（suggest）** | `edv.suggest(df, "对比各大区销售额")`：先用 datadesc 生成数据说明，再由 DeepSeek 选图、出图，图下附可复制的源码 |
 | **驾驶舱开箱即用** | KPI 指标组、达成率、筛选联动（图 ↔ 表双向）、明细表、主题切换、一键重置联动 / 重置下钻 |
 
 ---
@@ -69,6 +70,7 @@ edv.bar(df, x="大区", y="销售额", color="产品").show()
 | --- | --- | --- | --- |
 | 3.8.10 | 2.0.3 | 1.27.1 | ✅ 全部测试通过 |
 | 3.12.14 | 2.x | 1.67.0 | ✅ |
+| 3.11.5 | 3.1.2 | **1.68.0** | ✅ suggest + v2 冒烟测试通过 |
 | **3.14.10** | **3.1.1** | **1.67.0** | ✅ 全部测试通过（`tests/test_eazy.py` PASS 28） |
 
 ```bash
@@ -387,6 +389,33 @@ components.html(
 - 不要用 `st.html`：它会过滤脚本，ECharts 不会运行。
 - 同一 dashboard 内的图表才能跨图联动；两次 `.show()` 是两块独立组件。
 - 完整示例见 `eazy_data_viz/gallery/app.py` 与 `examples/streamlit_app.py`。
+
+### 9.1 让 AI 帮你选图：`suggest`
+
+`suggest(df, aspect)` 会先用 `datadesc` 把 DataFrame 的结构整理成一段数据说明，再把「想分析什么」交给大模型，
+由它从适合做对比的图表里选一种并给出参数；库负责校验列名 / 聚合方式、生成图表，并把等价的源码一起返回，
+可以复制回去替换掉当前图。
+
+```python
+import eazy_data_viz as edv
+
+edv.init_llm("sk-...")      # 默认 DeepSeek；没传时回退 DEEPSEEK_API_KEY 环境变量 / st.secrets
+
+df = edv.sample_df()
+result = edv.suggest(df, "对比各大区、各渠道的销售额，并按产品拆分")
+
+result.show()               # Streamlit 里：图表 + 下方 st.code 源码（可直接复制）
+print(result.code)          # 也可以自己拿去做下载按钮
+```
+
+- 只读不改：`suggest` 不会修改传入的 `df`；返回 `Suggestion`，含 `.charts`（`.chart` 是第一张）、`.code`、`.plan`、`.reason`、`.warnings`。
+- 覆盖框架全部 47 种数据驱动图表，包括 KPI 卡片（`kpi` / `group_kpi`）、下钻（`drill=[...]`）、
+  联动（同一 `link` 的多图看板）；一次最多 4 张图，代码里用 `edv.show(...)` 组装。
+- 列名不合法、模型选到不支持的图时，会自动回退到能画的方案，并在 `.warnings` 里说明原因。
+- 默认 `deepseek-chat` + `https://api.deepseek.com`；换任意 OpenAI 兼容服务：
+  `edv.init_llm("sk-...", model="gpt-4o-mini", base_url="https://api.openai.com/v1")`。
+- 想先看数据说明：`edv.describe_dataframe(df)`；已有字段说明时可直接传 `data_desc=` 覆盖。
+- 完整示例：[`examples/streamlit_suggest.py`](examples/streamlit_suggest.py)（上传 CSV / Excel / JSON、填方向、一键出图 + 下载源码）。
 
 ---
 

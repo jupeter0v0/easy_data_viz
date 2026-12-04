@@ -68,8 +68,19 @@ from . import palette
 from .render import Dashboard, dashboard
 from .render import streamlit_show as _streamlit_show
 from .streamlit_v2 import is_available as streamlit_available
+from .suggest import (
+    DEFAULT_BASE_URL,
+    DEFAULT_MODEL,
+    LLMError,
+    SuggestError,
+    Suggestion,
+    describe_dataframe,
+    init_llm,
+    llm_config,
+    suggest,
+)
 
-__version__ = "1.7.1"
+__version__ = "1.9.0"
 
 __all__ = [
     "Chart",
@@ -146,6 +157,15 @@ __all__ = [
     "gallery",
     "AGGS",
     "FORMATS",
+    "suggest",
+    "Suggestion",
+    "init_llm",
+    "llm_config",
+    "describe_dataframe",
+    "SuggestError",
+    "LLMError",
+    "DEFAULT_MODEL",
+    "DEFAULT_BASE_URL",
     "__version__",
     "clear_cache",
     "cache_info",
@@ -397,11 +417,11 @@ def sample_df(rows: int = 1500, seed: int = 42) -> "pd.DataFrame":
     n_reg = len(flat)  # 12 个"大区-省份"组合
     n_dates = max(1, int(round(rows / float(n_reg))))
     days = pd.date_range("2024-01-01", "2024-12-30", periods=n_dates)
-    doy = np.array([d.dayofyear for d in days], dtype=float)
+    doy = np.array([d.timetuple().tm_yday for d in days], dtype=float)
     trend = 1.0 + 0.30 * doy / 365.0
     season = (1.0 + 0.20 * np.sin((doy - 55) / 365.0 * 2 * np.pi)
               + 0.12 * np.sin((doy - 300) / 365.0 * 4 * np.pi))
-    weekend = np.where(np.array([d.dayofweek for d in days]) >= 5, 1.10, 0.97)
+    weekend = np.where(np.array([d.weekday() for d in days]) >= 5, 1.10, 0.97)
     day_base = trend * season * weekend
 
     records = []
@@ -441,6 +461,10 @@ eazy_data_viz · pandas 交互式图表库（经营驾驶舱版）  v%s
     import eazy_data_viz
     df = eazy_data_viz.sample_df()
     eazy_data_viz.bar(df, x="月份", y="销售额", color="产品", title="月度销售").show()
+
+AI 选图（可选，需要大模型 API Token；默认 DeepSeek）：
+    eazy_data_viz.init_llm("sk-...")
+    eazy_data_viz.suggest(df, "对比各大区、各渠道的销售额").show()   # 出图 + 源码
 
 49 种图表，全部 = 函数名，参数只有「数据 + 列名 + 少量开关」
 注意：Python 里直接 `import eazy_data_viz`，下面写成 ``eazy_data_viz.xxx`` 只是为了标注模块。

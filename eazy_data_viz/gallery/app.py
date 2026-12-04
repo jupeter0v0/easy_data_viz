@@ -250,7 +250,7 @@ eazy_data_viz.show(
         "| 明细 | `table` `wordcloud` |"
     )
     st.subheader("示例数据")
-    st.dataframe(df.head(8), use_container_width=True)
+    st.dataframe(df.head(8), width="stretch")
 
 # ---------------------------------------------------------------------------
 elif page == "经营驾驶舱":

@@ -1,12 +1,26 @@
 # API 索引
 
-53 个图表函数 + `Chart` 对象 + `dashboard()`。每页固定包含：函数签名、参数总览、逐参数详解、完整示例、常见问题、相关图表。本页只讲**跨函数的公共约定**，单个参数的细节请点进对应函数页。
+53 个图表函数 + `Chart` 对象 + `dashboard()` + AI 辅助的 `suggest()`。每页固定包含：函数签名、参数总览、逐参数详解、完整示例、常见问题、相关图表。本页只讲**跨函数的公共约定**，单个参数的细节请点进对应函数页。
 
 签名与默认值的权威来源（文档与代码不一致时以它们为准）：
 
 * [`docs/eazy_catalog.json`](../eazy_catalog.json)：机器可读的完整签名与参数元数据；
 * `python -c "import eazy_data_viz as e; e.help()"`：终端里的速查；
 * `python -c "import inspect, eazy_data_viz as e; print(inspect.signature(e.bar))"`：运行时真实签名。
+
+## AI 辅助入口 `suggest`
+
+除了逐个调用图表函数，还可以让大模型根据数据说明和「想分析什么」自动选图：
+
+```python
+import eazy_data_viz as edv
+
+edv.init_llm("sk-...")                       # 默认 DeepSeek
+result = edv.suggest(df, "对比各大区销售额")   # 生成图表 + 源码
+result.show()
+```
+
+返回 `Suggestion`（`.chart` / `.code` / `.plan` / `.warnings`）。详见 [suggest](suggest.md)。
 
 ## 通用返回对象 `Chart`
 

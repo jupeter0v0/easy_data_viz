@@ -6,9 +6,9 @@ Streamlit 负责控件、布局和状态。这一篇讲清集成方式、高度�
 
 - **适用人群**：已经会写基础 Streamlit 脚本，想把图表库接进内部数据应用。
 - **前置条件**：读过 [02 · 五分钟上手](02-quickstart.md) 与 [06 · 交互](06-interaction.md)；
-  环境里装了 Streamlit（`pip install ".[streamlit]"` 或 `pip install streamlit>=1.10`）。
+  环境里装了 Streamlit（`pip install ".[streamlit]"` 或 `pip install "streamlit>=1.50"`）。
 - **本篇验证环境**：Python 3.8.10 + pandas 2.0.3 + Streamlit 1.27.1（v1 路径）；
-  Python 3.14.10 + pandas 3.1.1 + Streamlit 1.67.0（v2 路径）。
+  Python 3.14.10 + pandas 3.1.1 + Streamlit 1.67.0 / 1.68.0（v2 路径）。
 
 > **新版优先：`st.components.v2`（Streamlit ≥ 1.50）**
 >
@@ -548,6 +548,23 @@ Streamlit 是重跑模型，图表每次重跑会重新构建；如果没变，�
 
 **Q5：能在一个页面里放两个 dashboard 并让它们联动吗？**
 不能。两个 `components.html` 是两个 iframe，各有一份 `EazyViz`。合并成一个 Dashboard 即可。
+
+## 10. 让 AI 帮你选图（suggest）
+
+如果只是知道「想对比什么」，不想自己挑图，可以直接用 `suggest`：
+
+```python
+import eazy_data_viz as edv
+
+edv.init_llm("sk-...")                       # 默认 DeepSeek，也可用 DEEPSEEK_API_KEY / st.secrets
+result = edv.suggest(df, "对比各大区、各渠道的销售额")
+result.show()                                # 图表 + st.code(源码)
+```
+
+`suggest` 内部先用 `datadesc` 生成数据说明，再让模型从 18 种常用对比图里选型并给参数；
+列名 / 聚合方式会自动校验，失败时回退并在 `result.warnings` 里说明。完整参数见
+[`docs/api/suggest.md`](../api/suggest.md)，可运行示例见
+[`examples/streamlit_suggest.py`](../../examples/streamlit_suggest.py)。
 
 ## 下一篇
 

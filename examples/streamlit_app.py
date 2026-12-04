@@ -78,4 +78,4 @@ with st.expander("查看这段代码"):
     )
 
 st.subheader("原始数据（前 10 行）")
-st.dataframe(df.head(10), use_container_width=True)
+st.dataframe(df.head(10), width="stretch")

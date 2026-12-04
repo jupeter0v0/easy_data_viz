@@ -1,3 +1,50 @@
+## 1.9.0 — 2026-12-05
+
+### 增强：`suggest` 覆盖全部图表类型 + KPI / 下钻 / 联动多图
+
+- 白名单从 18 种扩展到 47 种数据驱动图表：新增 `kpi`、`group_kpi`、`table`、
+  `histogram`、`box`、`matrix`、`parallel`、`sparkline`、`trend`、`quadrant`、
+  `calendar`、`gantt`、`candlestick`、`theme_river`、`progress`、`pictorial`、
+  `rose`、`pyramid`、`funnel`、`treemap`、`sunburst`、`tree`、`tile`、`wordcloud`、
+  `sankey`、`graph`、`map_flow`、`geo_map`、`map_bubble` 等。
+- 下钻：模型可返回 `drill=["大区","省份","城市"]`，自动校验层级列是否存在、是否为类别/时间列；
+  图表函数不支持 `drill` 时会忽略并告警。
+- 联动：多图计划共用 `link` 键，`Suggestion.show()` 用 `edv.show(...)` 组装看板；
+  `link` 不支持的图表自动忽略。
+- 多图看板：模型可一次返回 `{"charts": [...]}`（最多 4 张），单张失败只跳过该张，
+  全部失败才回退到安全单图；`.charts` 为 `Chart` 列表，`.chart` 保留为第一张。
+- 代码生成：单图沿用 `chart = edv.bar(...)`；多图生成变量名去重的 `edv.show(kpi, bar, ...)`。
+- `table` 支持明细（`columns`）与汇总（`groupby` 字典）两种形态，冲突时按汇总表生成。
+- 提示词与图表清单（`_catalog_text`）同步扩充，包含每个图表支持的列参数 / 其他参数。
+- 新增测试：KPI、drill、link、多图看板、层级 path 列表；全量 47 种图表冒烟通过。
+
+## 1.8.0 — 2026-12-05
+
+### 新增：`suggest` —— 让 AI 帮你选图
+
+- `edv.suggest(df, "对比各大区销售额")`：先用内置 datadesc 生成数据说明，再调用大模型选图 + 给参数，
+  自动校验列名 / 类型 / 聚合方式，出图并返回一段可直接复制的 Python 源码。
+- 新增 `edv.init_llm(...)` / `edv.llm_config()`：默认 DeepSeek（`deepseek-chat` + `https://api.deepseek.com`），
+  也支持任意 OpenAI 兼容服务；Token 解析顺序：显式参数 → 全局配置 → `DEEPSEEK_API_KEY` /
+  `OPENAI_API_KEY` / `EDV_API_KEY` → `st.secrets`。
+- 新增 `edv.describe_dataframe(df)`：单独获取数据结构说明（字段、类型、枚举、范围、关系约束）。
+- 返回 `Suggestion`：`.chart` / `.code` / `.plan` / `.reason` / `.warnings`；`.show()` 在 Streamlit 中
+  图下附 `st.code` 源码，方便复制回去替换。
+- 白名单 18 种常用对比图；模型给了非法列 / 不支持的图会自动修正或回退（`bar` → `table`）。
+- 新增示例 `examples/streamlit_suggest.py`，测试 `tests/test_suggest.py`、`tests/test_streamlit_168.py`。
+
+### Streamlit 1.68 适配
+
+- `use_container_width=True` → `width="stretch"`（gallery 与 examples），消除 1.68 弃用警告。
+- `st.components.v2` 路径在 1.68 下冒烟通过：`Chart.show()` / `streamlit_dashboard()` 无异常、无告警。
+- `[streamlit]` extra 最低版本提升到 1.50（v2 组件路径）；旧版本仍可用 `components.v1.html` 回退。
+- 修复 pandas 3 下 `Timestamp.dayofyear` / `dayofweek` 的弃用告警。
+
+### 文档
+
+- README 新增「9.1 让 AI 帮你选图」，环境矩阵补 1.68.0。
+- 新增 `docs/api/suggest.md`；Streamlit / 安装文档同步版本说明。
+
 ## 1.7.1 — 2026-11-22
 
 ### 修复：旭日图点击只剩空白 / 放大后弹回

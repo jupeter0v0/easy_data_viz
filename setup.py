@@ -14,7 +14,7 @@ def read(*parts):
 
 setup(
     name="eazy_data_viz",
-    version="1.7.1",
+    version="1.9.0",
     description="给 pandas 用的经营驾驶舱图表库（HTML / Streamlit）：48 种图表、Material Design 3、客户端下钻/联动",
     long_description=read("README.md"),
     long_description_content_type="text/markdown",
@@ -35,7 +35,7 @@ setup(
     include_package_data=True,
     install_requires=["pandas>=1.3"],
     extras_require={
-        "streamlit": ["streamlit>=1.10"],
+        "streamlit": ["streamlit>=1.50"],
         "notebook": ["ipython>=7"],
     },
     zip_safe=False,

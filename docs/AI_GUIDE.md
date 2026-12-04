@@ -1,6 +1,6 @@
 # eazy_data_viz 组件库说明书（给 AI 用）
 
-> 版本 1.7.1 · 机器可读版：`docs/eazy_catalog.json` · 人读版：`README.md`
+> 版本 1.9.0 · 机器可读版：`docs/eazy_catalog.json` · 人读版：`README.md`
 
 ## 0. 一句话
 
@@ -59,7 +59,7 @@ eazy_data_viz.dashboard(c1, c2, palette="morandi").save("x.html")      # 整页�
 eazy_data_viz.set_palette("carbon")                                     # 改全局默认
 ```
 
-## 4. 图表函数（按场景分组，共 58 个）
+## 4. 图表函数（按场景分组，共 62 个）
 
 ### 核心指标
 
@@ -449,8 +449,12 @@ eazy_data_viz.wordcloud(df, names="城市", values="销售额", top_n=20)
 | `clear_cache` | `clear_cache(all_caches: 'bool' = False) -> 'None'` | 清空图表数据缓存（默认只清 prepare 的列缓存）。 |
 | `column` | `column(**specs) -> 'dict'` | 声明每列的汇总方式（全局生效，之后建的图都按它来）。 |
 | `column_table` | `column_table() -> 'dict'` | 当前登记表（副本）。 |
+| `describe_dataframe` | `describe_dataframe(df, *, max_rows: 'int' = 20000, max_chars: 'int' = 9000, include_prompt: 'bool' = False) -> 'str'` | 用 datadesc 把 DataFrame 变成一段给大模型看的中文数据说明。 |
 | `follow` | `follow(default: 'str \| None' = None) -> 'Follow'` | 声明「这个度量跟着选中的 KPI 卡片走」。 |
+| `init_llm` | `init_llm(api_key: 'Optional[str]' = None, *, model: 'Optional[str]' = None, base_url: 'Optional[str]' = None, temperature: 'Optional[float]' = None, timeout: 'Optional[float]' = None) -> 'LLMConfig'` | 初始化大模型配置（全局生效，只需调用一次）。 |
+| `llm_config` | `llm_config() -> 'LLMConfig'` | 返回当前大模型配置的副本（api_key 已脱敏）。 |
 | `reset_columns` | `reset_columns() -> 'None'` | 清空登记表（测试用）。 |
+| `suggest` | `suggest(df, aspect: 'str', *, api_key: 'Optional[str]' = None, model: 'Optional[str]' = None, base_url: 'Optional[str]' = None, data_desc: 'Optional[str]' = None, show: 'Optional[bool]' = None, var_name: 'str' = 'df', palette: 'Optional[str]' = None, theme: 'Optional[str]' = None, timeout: 'Optional[float]' = None, max_rows: 'int' = 20000) -> 'Suggestion'` | 让大模型根据数据说明挑对比图，并生成可直接复制的源码。 |
 | `use_cache` | `use_cache(enabled: 'bool' = True) -> 'bool'` | 打开 / 关闭数据缓存（默认打开）。关闭后每张图都重新转换一遍。 |
 
 **`area`** — 面积图 = ``line(..., area=True)``。
@@ -489,16 +493,40 @@ eazy_data_viz.column(金额="sum", 客户名称="unique")
 eazy_data_viz.column_table()
 ```
 
+**`describe_dataframe`** — 用 datadesc 把 DataFrame 变成一段给大模型看的中文数据说明。
+
+```python
+eazy_data_viz.describe_dataframe(df=0)
+```
+
 **`follow`** — 声明「这个度量跟着选中的 KPI 卡片走」。
 
 ```python
 eazy_data_viz.follow()
 ```
 
+**`init_llm`** — 初始化大模型配置（全局生效，只需调用一次）。
+
+```python
+eazy_data_viz.init_llm()
+```
+
+**`llm_config`** — 返回当前大模型配置的副本（api_key 已脱敏）。
+
+```python
+eazy_data_viz.llm_config()
+```
+
 **`reset_columns`** — 清空登记表（测试用）。
 
 ```python
 eazy_data_viz.reset_columns()
+```
+
+**`suggest`** — 让大模型根据数据说明挑对比图，并生成可直接复制的源码。
+
+```python
+eazy_data_viz.suggest(df=0, aspect=0)
 ```
 
 **`use_cache`** — 打开 / 关闭数据缓存（默认打开）。关闭后每张图都重新转换一遍。

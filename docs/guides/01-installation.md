@@ -11,7 +11,7 @@
 | 读者 | 会用命令行、知道 `pip` 与 `python` 区别的工程师 / 分析师 |
 | Python | **3.8 ~ 3.14**（`setup.py` 中 `python_requires=">=3.8"`） |
 | 必需依赖 | `pandas>=1.3`（唯一硬依赖） |
-| 可选依赖 | `streamlit>=1.10`（Streamlit 嵌入）、`ipython>=7`（Jupyter 内联显示） |
+| 可选依赖 | `streamlit>=1.50`（Streamlit 嵌入，v2 组件路径）、`ipython>=7`（Jupyter 内联显示） |
 | 磁盘 | 源码约 3 MB；单个 HTML 产物约 1.1 MB（ECharts 已内联） |
 | 网络 | 仅安装阶段需要；**产物运行不需要任何 CDN** |
 
@@ -36,8 +36,9 @@ python -m pip --version
 | --- | --- | --- | --- | --- |
 | 3.8.10 | 2.0.3 | 1.27.1 | ✅ 全部测试通过 | Windows 10/11 主力环境 |
 | 3.12.14 | 2.x | 1.67.0 | ✅ | 新项目推荐 |
+| 3.11.5 | 3.1.2 | 1.68.0 | ✅ suggest + v2 冒烟测试 | 最新版验证 |
 | 3.14.10 | 3.1.1 | 1.67.0 | ✅ `tests/test_eazy.py` PASS 28 | 最新版验证 |
-| 3.8 ~ 3.14 | >=1.3 | 任意 >=1.10 | 理论支持 | `setup.py` classifiers 覆盖全区间 |
+| 3.8 ~ 3.14 | >=1.3 | 任意 >=1.10（推荐 >=1.50） | 理论支持 | `setup.py` classifiers 覆盖全区间 |
 
 选择建议：
 

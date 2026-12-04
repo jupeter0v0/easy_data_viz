@@ -93,9 +93,10 @@ python -c "import eazy_data_viz as e; e.help()"
 | --- | --- | --- | --- |
 | 3.8.10 | 2.0.3 | 1.27.1 | 已验证（本项目主力环境） |
 | 3.12.14 | 2.x | 1.67.0 | 已验证 |
+| 3.11.5 | 3.1.2 | 1.68.0 | 已验证（suggest + v2 冒烟测试） |
 | 3.14.10 | 3.1.1 | 1.67.0 | 已验证 |
 
-最低要求：Python ≥ 3.8、pandas ≥ 1.3。Streamlit 是可选依赖（`pip install "eazy_data_viz[streamlit]"`，≥ 1.10）；Jupyter 展示需要 IPython（`[notebook]` 附加）。浏览器需支持 ES5 与 Canvas（Chrome / Edge / Firefox / Safari 近十年版本均可）。详细安装步骤见 [01 · 安装与环境矩阵](guides/01-installation.md)。
+最低要求：Python ≥ 3.8、pandas ≥ 1.3。Streamlit 是可选依赖（`pip install "eazy_data_viz[streamlit]"`，≥ 1.50）；Jupyter 展示需要 IPython（`[notebook]` 附加）。浏览器需支持 ES5 与 Canvas（Chrome / Edge / Firefox / Safari 近十年版本均可）。详细安装步骤见 [01 · 安装与环境矩阵](guides/01-installation.md)。
 
 ## 核心概念
 
@@ -108,7 +109,7 @@ python -c "import eazy_data_viz as e; e.help()"
 ## 仓库结构
 
 ```
-eazy_data_viz/          Python 包（chart.py / charts_extra.py / maps.py / frame.py / render.py + assets/）
+eazy_data_viz/          Python 包（chart.py / charts_extra.py / suggest.py / maps.py / frame.py / render.py + assets/）
 docs/                   本文档
   guides/               18 篇教程
   api/                  49 个函数参考 + 公共参数
