@@ -1,109 +1,106 @@
-# -*- coding: utf-8 -*-
-"""文档完整性检查：每个图表函数的 docs/api/<fn>.md 是否覆盖全部参数。
+"""检查公开制图函数与 API 参考页的签名、参数表和示例。
 
-用法::
-
-    python tools/check_docs.py           # 只输出缺失/不完整
-    python tools/check_docs.py --verbose # 输出每个函数的覆盖情况
-
-检查项：
-1. ``eazy_data_viz.__all__`` 里每个图表函数是否有 ``docs/api/<函数名>.md``；
-2. 文档是否包含该函数签名中的**每一个参数**（以 ``### `参数名``` 或参数总览表格出现为准）；
-3. 文档是否包含 ``## 函数签名`` ``## 参数总览`` ``## 参数详解`` ``## 完整示例`` 等必备小节；
-4. 文档行数是否达到参考下限（默认 200 行，可 ``--min-lines`` 调整）。
+运行 `python tools/check_docs.py` 检查结构和示例语法，添加
+`--run-examples` 在临时目录中执行离线示例。签名不一致时先更新文档与示例，然后运行
+`python tools/sync_doc_signatures.py` 同步签名块。
 """
 from __future__ import annotations
 
+import argparse
+import ast
 import inspect
+from pathlib import Path
 import os
+import re
 import sys
+import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-API_DIR = os.path.join(ROOT, "docs", "api")
-REQUIRED_SECTIONS = ("## 函数签名", "## 参数总览", "## 参数详解", "## 完整示例")
-# 不算"图表函数"的辅助对象
-NON_CHART = {
-    "Chart", "Dashboard", "show", "dashboard", "sample_df", "help", "gallery",
-    "set_palette", "palettes", "palette", "render", "maps",
-    # Streamlit 集成入口，文档在 guides/07-streamlit.md
-    "streamlit_dashboard", "streamlit_available",
-    # 缓存与性能辅助，文档在 docs/api/README.md「缓存与性能辅助」与 guides/07、13
-    "cached", "clear_cache", "cache_info", "use_cache",
-    # 指标跟随的占位类型（follow() 的返回值），文档在 docs/api/follow.md
-    "Follow",
-    # column() 的辅助函数，文档在 docs/api/column.md 的「返回值」小节
-    "column_table", "reset_columns", "column_spec",
-    # AI 选图入口的配套对象，文档在 docs/api/suggest.md
-    "Suggestion", "init_llm", "llm_config", "describe_dataframe",
+from sync_doc_signatures import current_block, signature_text
+
+
+ROOT = Path(__file__).resolve().parents[1]
+API_DIR = ROOT / "docs" / "api"
+REQUIRED_SECTIONS = ("函数签名", "参数总览", "参数详解", "完整示例")
+# 这些公共辅助入口在索引或专题指南中说明，不生成逐函数页。
+DOCUMENTED_ELSEWHERE = {
+    "show", "dashboard", "sample_df", "help", "gallery", "set_palette", "palettes",
+    "streamlit_dashboard", "streamlit_available", "cached", "clear_cache",
+    "cache_info", "use_cache", "column_table", "reset_columns", "column_spec",
+    "init_llm", "llm_config", "describe_dataframe",
 }
+PARAM = re.compile(r"^\|\s*`(?:\*{1,2})?(\w+)`\s*\|", re.MULTILINE)
+EXAMPLE = re.compile(r"^## 完整示例\s*$.*?^```python\s*\n(.*?)^```\s*$",
+                     re.MULTILINE | re.DOTALL)
 
 
-def chart_functions():
-    sys.path.insert(0, ROOT)
+def api_functions():
+    sys.path.insert(0, str(ROOT))
     import eazy_data_viz as edv
 
-    out = []
-    for name in getattr(edv, "__all__", []):
+    for name in dict.fromkeys(edv.__all__):
         obj = getattr(edv, name, None)
-        if not callable(obj) or name in NON_CHART:
-            continue
+        if inspect.isfunction(obj) and name not in DOCUMENTED_ELSEWHERE:
+            yield name, obj
+
+
+def check_page(name, func, run_examples=False):
+    path = API_DIR / (name + ".md")
+    if not path.is_file():
+        return ["没有对应的 API 文档"]
+    text = path.read_text(encoding="utf-8")
+    problems = []
+    for section in REQUIRED_SECTIONS:
+        if not re.search(r"^## " + section + r"\s*$", text, re.MULTILINE):
+            problems.append("缺少小节 " + section)
+    if current_block(text) != signature_text(name, func):
+        problems.append("签名与实现不符")
+    table = text.partition("## 参数总览")[2].split("\n## ", 1)[0]
+    documented = PARAM.findall(table)
+    expected = list(inspect.signature(func).parameters)
+    if documented != expected:
+        problems.append("参数表需与签名逐项对应且顺序一致")
+    snippet = EXAMPLE.search(text)
+    if snippet is None:
+        problems.append("没有 Python 示例代码")
+    else:
         try:
-            sig = inspect.signature(obj)
-        except (TypeError, ValueError):
-            continue
-        out.append((name, sig))
-    return out
-
-
-def main(argv):
-    verbose = "--verbose" in argv
-    min_lines = 200
-    for i, a in enumerate(argv):
-        if a == "--min-lines" and i + 1 < len(argv):
-            min_lines = int(argv[i + 1])
-
-    funcs = chart_functions()
-    missing, partial, ok = [], [], []
-    for name, sig in funcs:
-        path = os.path.join(API_DIR, name + ".md")
-        params = [p for p, prm in sig.parameters.items()
-                  if p not in ("self", "cls")
-                  and prm.kind not in (inspect.Parameter.VAR_POSITIONAL,
-                                       inspect.Parameter.VAR_KEYWORD)]
-        if not os.path.isfile(path):
-            missing.append((name, params))
-            continue
-        text = open(path, encoding="utf-8").read()
-        lack = [p for p in params
-                if ("### `%s`" % p) not in text and ("| `%s` |" % p) not in text]
-        secs = [s for s in REQUIRED_SECTIONS if s not in text]
-        lines = text.count("\n") + 1
-        if lack or secs or lines < min_lines:
-            partial.append((name, lack, secs, lines, len(params)))
+            tree = ast.parse(snippet.group(1), filename=str(path))
+        except SyntaxError as exc:
+            problems.append("示例语法无效: " + str(exc))
         else:
-            ok.append((name, lines, len(params)))
+            if run_examples and name != "suggest":
+                # 所有离线示例使用本地合成数据，不能污染仓库或打开浏览器。
+                cwd = os.getcwd()
+                with tempfile.TemporaryDirectory(prefix="edv-docs-") as directory:
+                    try:
+                        os.chdir(directory)
+                        exec(compile(tree, str(path), "exec"), {})
+                        if not any(Path(directory).glob("*.html")):
+                            problems.append("示例没有生成 HTML 文件")
+                    except Exception as exc:
+                        problems.append("离线示例无法执行: " + repr(exc))
+                    finally:
+                        os.chdir(cwd)
+    return problems
 
-    print("文档检查：共 %d 个图表函数" % len(funcs))
-    print("  完整：%d    不完整：%d    缺失：%d" % (len(ok), len(partial), len(missing)))
-    for name, params in missing:
-        print("  [缺失文件] %-14s 参数 %d 个: %s" % (name, len(params), ", ".join(params)))
-    for name, lack, secs, lines, nparams in partial:
-        msg = []
-        if lack:
-            msg.append("未覆盖参数: " + ", ".join(lack))
-        if secs:
-            msg.append("缺小节: " + ", ".join(secs))
-        if lines < min_lines:
-            msg.append("仅 %d 行（< %d）" % (lines, min_lines))
-        print("  [待完善] %-14s %s" % (name, "；".join(msg)))
-    if verbose:
-        print("\n完整清单：")
-        for name, lines, nparams in sorted(ok):
-            print("  %-16s %5d 行 / %d 参数" % (name, lines, nparams))
-    total_lines = sum(l for _, l, _ in ok) + sum(p[3] for p in partial)
-    print("\n文档总行数（已存在的 api 文档）：%d" % total_lines)
-    return 0 if not missing and not partial else 1
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verbose", action="store_true", help="列出所有通过的页面")
+    parser.add_argument("--run-examples", action="store_true", help="运行离线示例并检查 HTML 输出")
+    args = parser.parse_args()
+    checked = failed = 0
+    for name, func in api_functions():
+        checked += 1
+        problems = check_page(name, func, run_examples=args.run_examples)
+        if problems:
+            failed += 1
+            print(name + ": " + "；".join(problems))
+        elif args.verbose:
+            print(name + ": OK")
+    print("API 参考页：%d 通过，%d 有待修订" % (checked - failed, failed))
+    return bool(failed)
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

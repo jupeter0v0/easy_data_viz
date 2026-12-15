@@ -23,42 +23,47 @@ API_DIR = os.path.join(ROOT, "docs", "api")
 HEADING = "## 函数签名"
 
 
-def _fmt_default(value):
-    if isinstance(value, str):
-        return '"%s"' % value
-    if isinstance(value, bool) or value is None or isinstance(value, (int, float)):
-        return repr(value)
-    return repr(value)
-
-
-def _fmt_param(name, prm):
-    if prm.default is inspect.Parameter.empty:
-        return name
-    return "%s=%s" % (name, _fmt_default(prm.default))
+def _format_param(name, param):
+    prefix = {
+        inspect.Parameter.VAR_POSITIONAL: "*",
+        inspect.Parameter.VAR_KEYWORD: "**",
+    }.get(param.kind, "")
+    if param.default is inspect.Parameter.empty:
+        return prefix + name
+    return prefix + name + "=" + repr(param.default)
 
 
 def signature_text(name, func):
-    """按文档里的写法生成签名（不写类型注解，保留 keyword-only 的 ``*``）。"""
+    """Render the runtime call shape without parameter type annotations."""
     sig = inspect.signature(func)
-    lines = ["eazy_data_viz.%s(" % name]
-    body = []
-    star_done = False
-    for pname, prm in sig.parameters.items():
-        if pname in ("self", "cls"):
-            continue
-        if prm.kind is inspect.Parameter.VAR_KEYWORD:
-            continue
-        if prm.kind is inspect.Parameter.VAR_POSITIONAL:
-            body.append("    *%s," % pname)
-            star_done = True
-            continue
-        if prm.kind is inspect.Parameter.KEYWORD_ONLY and not star_done:
-            body.append("    *,")
-            star_done = True
-        body.append("    %s," % _fmt_param(pname, prm))
-    lines.extend(body)
-    lines.append(") -> Chart")
-    return "\n".join(lines)
+    parameters = list(sig.parameters.values())
+    parts = []
+    star = False
+    for i, param in enumerate(parameters):
+        if param.kind is inspect.Parameter.KEYWORD_ONLY and not star:
+            parts.append("*")
+            star = True
+        parts.append(_format_param(param.name, param))
+        if param.kind is inspect.Parameter.VAR_POSITIONAL:
+            star = True
+        if param.kind is inspect.Parameter.POSITIONAL_ONLY and (
+            i + 1 == len(parameters)
+            or parameters[i + 1].kind is not inspect.Parameter.POSITIONAL_ONLY
+        ):
+            parts.append("/")
+    result = sig.return_annotation
+    if isinstance(result, str):
+        result = result.strip("'\"")
+    elif isinstance(result, type):
+        result = result.__name__
+    elif result is inspect.Signature.empty:
+        result = None
+    suffix = " -> " + str(result) if result is not None else ""
+    target = "eazy_data_viz." + name
+    short = target + "(" + ", ".join(parts) + ")" + suffix
+    if len(short) <= 88:
+        return short
+    return target + "(\n" + "".join("    " + p + ",\n" for p in parts) + ")" + suffix
 
 
 def replace_block(text, new_block):
@@ -97,7 +102,7 @@ def main(argv):
     import eazy_data_viz as edv
 
     changed, missing, skipped = [], [], []
-    for name in getattr(edv, "__all__", []):
+    for name in dict.fromkeys(getattr(edv, "__all__", [])):
         obj = getattr(edv, name, None)
         if not callable(obj) or inspect.isclass(obj):
             continue

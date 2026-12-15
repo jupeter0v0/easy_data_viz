@@ -1,75 +1,35 @@
-# 销售经营分析看板（Streamlit Demo）
+# 销售经营分析看板
 
-一个可以直接跑的 Streamlit 看板示例：KPI、月度趋势、大区堆叠、中国地图、TOP 客户、
-回款双轴、订单类型占比，加一张中国式报表（序号 / 合计 / 数据条 / 斑马纹）。
-
-默认走 **components v2**（不走 iframe），点击图表默认 **0 rerun**；侧栏勾上
-「点图回传 Python」才会把点击事件回传脚本。
-
-## 快速开始
+这个示例展示一个完整分析路径：**本期指标 → 区域和订单类型 → 销售明细**。包内已有样例 CSV，无需导出 ERP 明细，也不调用 AI 服务。
 
 ```bash
-pip install -e ../..            # 或 pip install eazy_data_viz
-cd examples/streamlit_sales_demo
-python -m streamlit run app.py
+# 在项目根目录执行
+python -m pip install -e ".[streamlit]"
+python -m streamlit run examples/streamlit_sales_demo/app.py
 ```
 
-仓库里已经带了一份抽样数据 `data/sales_demo.csv`（约 2.4 万行、5 MB），
-不装原始 ERP 导出也能直接跑。
+## 怎么读这个看板
 
-## 换成你自己的数据
+1. 左侧选本期日期，页面对照上年对应的日历日期。基期没数据时只显示本期，不填 `0%`。
+2. 点区域柱形、地图省份或订单类型。同一组件内，两期 KPI 用相同的业务筛选条件重算；月度趋势只接收筛选。客户排名是经过侧栏筛选后预先计算的快照，不参与图内联动。
+3. 在明细表核对数据。按销售额排序，最多显示 20 行，表尾合计只统计当前显示的行，不等于整期销售额。
+4. 默认点击不触发 Python 重跑。若确实要读取 `result.select`，再勾选侧栏的「向 Python 回传图表点击」。
 
-`prepare_data.py` 负责把用友/ERP 导出的「全是主键」的明细翻译成可读中文名：
+指标口径：销售额为明细行含税金额之和；订单数按订单号去重；客户数按演示客户名称去重；回款率是合计回款 ÷ 合计销售额。回款率卡片的同比是**相对增幅**，不是百分点差；回款率从 50% 到 60% 时，同比是 +20%，不是 +10 个百分点。
+
+## 换成自备的 CSV
+
+设置环境变量 `EDV_SALES_CSV` 指向本地 CSV，再启动应用。必需列见 [app.py](app.py) 的 `REQUIRED`；日期需可解析，金额和数量需为数值。订单号按字符串读取，以保留前导零。
+
+也可用 [prepare_data.py](prepare_data.py) 把具有用友导出列名的 CSV 做成本地演示数据：
 
 ```bash
-python prepare_data.py --src /path/to/你的导出.csv --rows 24000
+python examples/streamlit_sales_demo/prepare_data.py \
+  --src /path/to/erp-shaped-sample.csv \
+  --out /path/to/local-sales-demo.csv \
+  --rows 24000 --start 2025-01-01 --end 2026-06-01
 ```
 
-- `--src`：原始导出（需要包含 `SODATE / PURCHASEORDER / CUSTOMER / MATERIAL /
-  MONEY_DE / MONEY_REC / SO_DEPTID / SO_PSNDOC / SO_ORDERTYPE / PK_TRADETYPE /
-  SRC_BILLTYPENAME / QUANTITY_DE / NOTAX_DE1` 等列）。
-- `--rows`：抽多少行（默认 40000，演示用 24000）。
-- `--start` / `--end`：日期窗口（默认 2025-01-01 ~ 2026-06-01）。
-
-转换时会做这些事：
-
-| 处理 | 原因 |
-| --- | --- |
-| 客户 / 产品 / 部门 / 业务员按主键序号生成中文名 | 原始导出只有 `PK_*` 主键，画图没法看 |
-| 省份 → 大区显式映射 | 保证地图和堆叠图口径一致 |
-| 金额取绝对值 | 导出里的红字退货是负数，会让地图出现负合计 |
-| 剔除单笔 > 30 万的大单 | 项目型大单会盖掉月度趋势 |
-| 按月等量抽样 | 避免尾部稀疏月份只剩几百行却塞进百万大单 |
-| 已回款按 6 成结清 / 4 成分批生成 | 原始数据回款率恒为 100%，应收指标没有可看的 |
-| 订单类型按常见分布生成 | 原始码值长尾，直接套名字会得到「样品订单占九成」 |
-
-## 页面结构
-
-| 区块 | 用到的东西 |
-| --- | --- |
-| KPI 行（4 张卡） | `edv.kpi(...)` + `streamlit_dashboard(cols=4)`，同比按 2026 vs 2025 同期真算 |
-| 月度销售趋势 | `edv.line(...).unit("万")`，类目是 `2025-01`，坐标轴自动变「1月」 |
-| 大区 × 产品线 | `edv.bar(stack=True, drill=[...])`，点柱子逐级下钻 |
-| 各省销售额 | `edv.geo_map("省份", "销售额")` |
-| TOP 10 客户 | 先在 pandas 里聚合前 10，再 `bar(horizontal=True)` |
-| 大区销售额与回款率 | `edv.combo(bar=..., line=...)` |
-| 订单类型占比 | `edv.pie(donut=True)` |
-| 销售明细 | `edv.table(total=True, index=True, bar="销售额", height=800)` |
-
-四张图共享 `link="biz"`：点任意一根柱子，其余图跟着过滤，再点一次取消。
-这一整套联动都在浏览器里完成，不会触发脚本 rerun。
-
-## 两个容易踩的点
-
-**1. table 是固定高度 + 内部滚动。** 默认 500px 只露十行，`tfoot` 的合计会被
-藏在滚动区里。要显示 20 行就给 `edv.table(..., height=800)`，并把组件的
-`streamlit_dashboard(..., height=840)` 一起给足。
-
-**2. v2 组件高度按内容自适应。** 折线图不用手动算高度，但 table / 词云这种
-固定高度组件需要自己给。
-
-## 性能
-
-2.4 万行、6 张图 + 1 张表，首屏约 1.5s；带上 `on_select` 时每次点击会多一次
-脚本 rerun（约 0.3s），不带则没有任何 rerun。数据读取走 `@st.cache_data`，
-切换筛选条件只重跑聚合。
+- 输入列名以脚本的 `COLS` 为准。`--start` 包含当天，`--end` 不包含当天。`--rows` 是输出行数上限，按月分配并补足剩余配额。
+- 脚本会生成演示标识、订单类型和回款，金额取绝对值并剔除金额超过 30 万元的行。它**不是生产口径，也不是匿名化工具**；源数据的日期和部分金额仍会保留。使用已获许可的样例，输出保存在仓库以外。
+- Streamlit 并不意味着数据留在服务器上：启用前端过滤会把必要数据交给浏览器。授权范围以浏览器实际可读的数据为准，不要仅凭界面上看到的 20 行判断。

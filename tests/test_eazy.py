@@ -496,7 +496,7 @@ def t_streamlit_v2():
     # geo_map / map_bubble / map_flow 会报「不支持的图表类型」。
     assert set(v2._sources()) == set(_render.ALL_JS), "v2 资源清单与 ALL_JS 不一致"
     assert "B.geo_map" in v2._sources()["eazy_map.js"]
-    assert "window.EazyViz.onSelect = null" in v2._JS_TEMPLATE
+    assert "dataStore: payload.data_store || {}, onSelect" in v2._JS_TEMPLATE
     if v2.is_available():
         captured = {}
 

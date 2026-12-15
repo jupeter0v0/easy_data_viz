@@ -2,9 +2,8 @@
 
 关键设计（也是和 ``streamlit-echarts`` 等现成组件最大的区别）：
 
-* 所有页面元素（ECharts、交互运行时、图数据）都内联进 **同一个 HTML 文档**，
-  因此多图联动不依赖 iframe 之间通信 —— Streamlit 的 ``components.html``
-  每次调用就是一个独立 iframe，跨 iframe 共享 JS 状态是不可能的；
+* 独立 HTML 将 ECharts、运行时和图数据内联进一个文档；不同文件不互通。
+  Streamlit v2 同页共用运行时，v1 仅在同一父页面的同源 iframe 中桥接联动；
 * 页面本身不依赖 CDN，离线可用（ECharts 5.5.1 已随库一起分发）；
 * 视觉遵循 Google Material Design 3：Roboto 字体、12px 卡片圆角、
   #1a73e8 主色、AppBar / chips / 分层阴影。
@@ -837,7 +836,7 @@ def streamlit_show(charts: list, cols: int = 2, title: str | None = None,
 
     优先使用 ``st.components.v2``（无 iframe、高度按内容自适应、图表点击可回传
     Python）；若当前 Streamlit 版本不支持 v2，自动回退到
-    ``st.components.v1.html``（iframe）——行为与旧版本一致。
+    ``st.components.v1.html``（iframe）——同源的同页 iframe 可共享联动组。
 
     只在已运行在 Streamlit 中时调用（``eazy_data_viz.render.is_streamlit()``）。
     """
@@ -885,13 +884,13 @@ def streamlit_show(charts: list, cols: int = 2, title: str | None = None,
             html = build_page(
                 charts, inline=True, title=title, cols=cols, theme=theme, desc=desc,
                 palette=palette, layout=layout, direction=direction, grid=grid,
-                hints=hints, card_style=card_style,
+                hints=hints, card_style=card_style, _streamlit_v1=True,
             )
     except Exception:  # pragma: no cover - 非 Streamlit 环境
         html = build_page(
             charts, inline=True, title=title, cols=cols, theme=theme, desc=desc,
             palette=palette, layout=layout, direction=direction, grid=grid,
-            hints=hints, card_style=card_style,
+            hints=hints, card_style=card_style, _streamlit_v1=True,
         )
     components.html(html, height=height, scrolling=False)
     return "v1"
@@ -929,7 +928,7 @@ def build_page(charts: list, inline: bool = True, title: str | None = None,
                layout: list | None = None, direction: str | None = None,
                grid: tuple | int | str | None = None,
                hints: bool = None,
-               card_style: str = "plain") -> str:
+               card_style: str = "plain", *, _streamlit_v1: bool = False) -> str:
     """把一组 Chart 组装成一个完整 HTML 文档字符串。
 
     ``palette`` 指定页面默认配色（google / antd / tableau / carbon / echarts /
@@ -974,6 +973,10 @@ def build_page(charts: list, inline: bool = True, title: str | None = None,
     page = {"theme": theme, "palette": palette, "charts": specs, "links": [],
             "layout": plan, "hints": bool(hints), "cardStyle": style,
             "selection": _initial_selection(specs)}
+    bridge_js = ""
+    if _streamlit_v1 and has_filters:
+        page["linkAcrossFrames"] = True
+        bridge_js = _read_asset("eazy_v1_bridge.js")
     maps = _map_payload(specs)
     cities = _cities_payload() if "china" in maps else {}
     payload = {"maps": _frame.to_json(maps) if maps else "{}",
@@ -1005,6 +1008,7 @@ def build_page(charts: list, inline: bool = True, title: str | None = None,
 <script>{js_err}
 try {{
   EazyViz.init(window.EAZY_PAGE);
+{bridge_js}
 }} catch (err) {{
   var d = document.createElement('div');
   d.id = 'eazy-js-error';
@@ -1032,6 +1036,7 @@ try {{
         data=payload["data"],
         page=payload["page"],
         scripts=_script_tags(inline),
+        bridge_js=bridge_js,
         js_err=_JS_ERR,
     )
     return doc
@@ -1134,7 +1139,7 @@ def build_fragment(charts: list, title: str | None = None, desc: str | None = No
     }
 
 class Dashboard:
-    """多图看板：把多张图放进同一个 HTML 文档，联动/下钻才能跨图生效。"""
+    """多图看板：同一 HTML 文档共享联动状态；Streamlit 也可分开渲染。"""
 
     def __init__(self, charts: list, cols: int = 2, title: str | None = None,
                  desc: str | None = None, theme: str | None = None,
