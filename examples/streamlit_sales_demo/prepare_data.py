@@ -1,34 +1,17 @@
 # -*- coding: utf-8 -*-
-"""把用友导出的销售明细（全是主键 ID）翻译成可读的中文 Demo 数据。
+"""把 ERP 形状的 CSV 变成仅供本地演示的样例，不能替代匿名化或生产 ETL。
 
-原始导出里客户、物料、部门、业务员都是 ``PK_*`` / 一长串主键，直接画图没有可读性。
-本脚本做两件事：
-
-1. **主键 → 可读名称**：确定性映射（同一 ID 每次运行都得到同一个名字），
-   客户名按「城市 + 品牌 + 行业」生成，产品按「品类 + 系列 + 编号」生成；
-2. **按月份分层抽样**：默认从 2025-01-01 到 2026-11-01 抽 4 万行，
-   保证趋势图每个月都有数据，生成的文件可以直接进仓库。
-
-用法::
-
-    python prepare_data.py --src "D:/导出/2025-05-20T09-10_export.csv"
-    python prepare_data.py --src ... --rows 60000 --start 2025-01-01 --end 2026-11-01
-
-生成的 ``data/sales_demo.csv`` 已经是中文列名，``app.py`` 直接读它即可，
-不需要再跑本脚本（仓库里已经带了一份抽样结果）。
+输出替换订单号和客户/产品/员工等标识，但保留业务日期和部分业务数值，
+生成的归类和回款也并非真实业务。使用前先确认有权限处理源数据。
 """
 
 from __future__ import annotations
 
 import argparse
-import io
 import os
 
 import numpy as np
 import pandas as pd
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(HERE, "data")
 
 # ---------------------------------------------------------------------------
 # 名称素材：城市 / 省份、品牌、行业、产品品类、部门、业务员
@@ -142,11 +125,6 @@ def _person(idx: int) -> str:
     return SURNAMES[idx % len(SURNAMES)] + GIVEN[(idx // len(SURNAMES)) % len(GIVEN)]
 
 
-def _order_type(idx: int) -> str:
-    names = ["标准销售订单", "赊销订单", "样品订单", "补货订单", "退货订单", "服务订单"]
-    return names[idx % len(names)]
-
-
 def _order_type_mix(n: int, rng) -> list[str]:
     """按业务上合理的比例生成订单类型。
 
@@ -166,12 +144,11 @@ def _trade_type(idx: int) -> str:
 def _bill_type(value: str) -> str:
     if not isinstance(value, str) or not value.strip() or value == "\\N":
         return "未标记"
-    return "发票" if "发票" in value else ("签收用途单" if "签收" in value else value)
+    return "发票" if "发票" in value else ("签收用途单" if "签收" in value else "其他单据")
 
 
-COLS = ["SODATE", "PURCHASEORDER", "PK_ORG", "CUSTOMER", "MATERIAL", "SO_DEPTID",
-        "SO_PSNDOC", "SO_ORDERTYPE", "PK_TRADETYPE", "SRC_BILLTYPENAME",
-        "MONEY_DE", "NOTAX_DE1", "MONEY_REC", "MONEY_BAL", "QUANTITY_DE"]
+COLS = ["SODATE", "PURCHASEORDER", "CUSTOMER", "MATERIAL", "SO_DEPTID",
+        "SO_PSNDOC", "PK_TRADETYPE", "SRC_BILLTYPENAME", "MONEY_DE", "NOTAX_DE1", "QUANTITY_DE"]
 
 
 def _map_column(series: pd.Series, fn) -> list[str]:
@@ -183,10 +160,13 @@ def _map_column(series: pd.Series, fn) -> list[str]:
 
 
 def build(src: str, rows: int, start: str, end: str) -> pd.DataFrame:
-    dtypes = {c: "category" for c in ("PK_ORG", "CUSTOMER", "MATERIAL", "SO_DEPTID",
-                                      "SO_PSNDOC", "SO_ORDERTYPE", "PK_TRADETYPE",
-                                      "SRC_BILLTYPENAME")}
-    dtypes["SODATE"] = "string"
+    if rows < 1:
+        raise ValueError("--rows 必须大于零")
+    if pd.Timestamp(start) >= pd.Timestamp(end):
+        raise ValueError("--end 必须晚于 --start")
+    dtypes = {c: "category" for c in ("CUSTOMER", "MATERIAL", "SO_DEPTID",
+                                      "SO_PSNDOC", "PK_TRADETYPE")}
+    dtypes.update(SODATE="string", PURCHASEORDER="string", SRC_BILLTYPENAME="string")
     # 金额/数量列里有 "\N" 空值，不能按 float 解析，先读成字符串再 to_numeric
     df = pd.read_csv(src, usecols=COLS, dtype=dtypes, low_memory=False,
                      na_values=["\\N"], keep_default_na=False)
@@ -195,16 +175,18 @@ def build(src: str, rows: int, start: str, end: str) -> pd.DataFrame:
     df = df[df["下单日期"].notna()]
     df = df[(df["下单日期"] >= pd.Timestamp(start)) & (df["下单日期"] < pd.Timestamp(end))]
     if df.empty:
-        raise SystemExit("筛选后没有数据：检查 --start / --end 是否与导出文件的日期范围重叠")
+        raise ValueError("筛选后没有数据：检查 --start / --end 是否与导出文件的日期范围重叠")
 
     rng = np.random.default_rng(20251117)
     company = [_company(i) for i in range(len(df["CUSTOMER"].cat.categories))]
     material = [_product(i) for i in range(len(df["MATERIAL"].cat.categories))]
-    for c in ("MONEY_DE", "NOTAX_DE1", "MONEY_REC", "MONEY_BAL", "QUANTITY_DE"):
+    for c in ("MONEY_DE", "NOTAX_DE1", "QUANTITY_DE"):
         df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0.0)
+    order_ids = df["PURCHASEORDER"].str.strip().replace("", pd.NA)
+    order_codes, _ = pd.factorize(order_ids, sort=True)
 
     out = pd.DataFrame({
-        "订单号": df["PURCHASEORDER"].astype("string").fillna(""),
+        "订单号": [f"DEMO-{i + 1:07d}" if i >= 0 else None for i in order_codes],
         "下单日期": df["下单日期"].dt.strftime("%Y-%m-%d"),
         "大区": [PROVINCE_REGION.get(p, "其他大区") for p in
                  (company[c][1] if c >= 0 else "" for c in df["CUSTOMER"].cat.codes.to_numpy())],
@@ -218,14 +200,11 @@ def build(src: str, rows: int, start: str, end: str) -> pd.DataFrame:
         "交易类型": _map_column(df["PK_TRADETYPE"], _trade_type),
         "单据类型": [_bill_type(v) for v in df["SRC_BILLTYPENAME"].astype("string").fillna("")],
         "数量": df["QUANTITY_DE"].round(3),
-        # 导出里的红字（退货/冲销）是负数，demo 统一取绝对值：否则地图会出现
-        # 负的省份合计、饼图扇区互相抵消。是否为退货由「订单类型」区分。
+        # 演示使用金额绝对值，以便画构成图；这不是净销售口径。
         "销售额": df["MONEY_DE"].abs().round(2),
         "不含税金额": df["NOTAX_DE1"].abs().round(2),
     })
-    # 回款：六成订单一次结清，其余按 20%–90% 分批回款。原始导出里 MONEY_REC
-    # 几乎等于 MONEY_DE，直接照搬会让「回款率」恒为 100%、应收余额全是 0，
-    # 应收回款这几个指标就没有可看的了。
+    # 用模拟回款形成达成度差异。它和模拟订单类型都不能还原真实业务。
     ratio = np.where(rng.random(len(out)) < 0.6, 1.0, rng.uniform(0.2, 0.9, len(out)))
     out["已回款"] = (out["销售额"] * ratio).round(2)
     out["应收余额"] = (out["销售额"] - out["已回款"]).round(2)
@@ -242,15 +221,20 @@ def build(src: str, rows: int, start: str, end: str) -> pd.DataFrame:
     # 与业务无关的尖峰，演示里反而看不清趋势。
     out = out[out["销售额"] <= 300000.0]
 
-    # 按月份分层抽样：每个月抽相同行数（不足则全取），避免「某月只剩 200 行
-    # 却恰好塞进几张百万大单」造成假尖峰。
-    out["_月"] = out["下单日期"].str[:7]
-    months = sorted(out["_月"].unique())
-    per_month = max(1, int(rows / len(months))) if months else rows
-    parts = []
-    for _, g in out.groupby("_月", sort=True):
-        parts.append(g.sample(n=min(per_month, len(g)), random_state=20251117))
-    out = pd.concat(parts, ignore_index=True).drop(columns=["_月"])
+    if out.empty:
+        raise ValueError("剔除单行金额大于 30 万的记录后无可用数据")
+
+    # 每个月先分一份配额；不足配额的月份全取，余额从剩余行补齐。
+    buckets = list(out.groupby(out["下单日期"].str[:7], sort=True))
+    target = min(rows, len(out))
+    quota, extra = divmod(target, len(buckets))
+    parts = [group.sample(n=min(quota + (i < extra), len(group)), random_state=20251117)
+             for i, (_, group) in enumerate(buckets)]
+    chosen = pd.concat(parts)
+    if len(chosen) < target:
+        remainder = out.drop(index=chosen.index)
+        chosen = pd.concat([chosen, remainder.sample(n=target - len(chosen), random_state=20251117)])
+    out = chosen
     out = out.sort_values(["下单日期", "订单号"], kind="mergesort").reset_index(drop=True)
     return out
 
@@ -258,13 +242,18 @@ def build(src: str, rows: int, start: str, end: str) -> pd.DataFrame:
 def main() -> None:
     ap = argparse.ArgumentParser(description="用友销售导出 → 可读中文 Demo 数据")
     ap.add_argument("--src", required=True, help="原始导出 CSV（主键 ID 版）")
-    ap.add_argument("--out", default=os.path.join(DATA_DIR, "sales_demo.csv"))
-    ap.add_argument("--rows", type=int, default=40000, help="抽样总行数")
+    ap.add_argument("--out", required=True, help="本地输出 CSV；建议放在仓库外")
+    ap.add_argument("--rows", type=int, default=40000, help="输出行数上限")
     ap.add_argument("--start", default="2025-01-01")
     ap.add_argument("--end", default="2026-06-01")
     args = ap.parse_args()
 
-    df = build(args.src, args.rows, args.start, args.end)
+    if os.path.realpath(args.src) == os.path.realpath(args.out):
+        ap.error("输入和输出必须是不同文件")
+    try:
+        df = build(args.src, args.rows, args.start, args.end)
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     # utf-8-sig：Windows 上用 Excel 直接打开也不会乱码
     df.to_csv(args.out, index=False, encoding="utf-8-sig", lineterminator="\n")

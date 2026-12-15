@@ -435,7 +435,7 @@
     var selDim = null, selValue = null;
     if (spec.link && EazyViz.links) {
       var lk = EazyViz.links[spec.link];
-      if (lk && lk.sourceId === spec.id) { selDim = lk.dim; selValue = lk.value; }
+      if (lk && lk.sourceId === U.linkSourceId(spec)) { selDim = lk.dim; selValue = lk.value; }
     }
 
     function labelOf(name) {
@@ -468,7 +468,7 @@
 
     // 供 onChartClick 取回 (维度, 真实值)：点击节点时 p.name 是唯一名
     if (!EazyViz.nodeMaps) EazyViz.nodeMaps = {};
-    EazyViz.nodeMaps[spec.id || spec.type] = nodeInfo;
+    EazyViz.nodeMaps[U.linkSourceId(spec) || spec.type] = nodeInfo;
 
     return {
       color: theme.palette,
@@ -583,7 +583,7 @@
       nodes[i].nodeValue = gn;
       gInfo[gn] = { dim: gdim, value: gn, layer: nodes[i].nodeLayer };
     }
-    EazyViz.nodeMaps[spec.id || spec.type] = gInfo;
+    EazyViz.nodeMaps[U.linkSourceId(spec) || spec.type] = gInfo;
 
     var links = [];
     for (i = 0; i < rawLinks.length; i++) {

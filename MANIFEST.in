@@ -7,3 +7,7 @@ recursive-include eazy_data_viz/fonts *
 recursive-include tests *.py
 recursive-include tools *.py
 recursive-include docs *.md *.json
+include gallery.html
+recursive-include examples *.py *.md *.csv
+recursive-include docs/images *.png
+recursive-include .agents/skills/eazy-data-viz *.md

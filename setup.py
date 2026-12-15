@@ -2,7 +2,7 @@
 import io
 import os
 
-from setuptools import find_packages, setup
+from setuptools import find_namespace_packages, setup
 
 HERE = os.path.abspath(os.path.dirname(__file__))
 
@@ -14,8 +14,8 @@ def read(*parts):
 
 setup(
     name="eazy_data_viz",
-    version="1.9.0",
-    description="给 pandas 用的经营驾驶舱图表库（HTML / Streamlit）：48 种图表、Material Design 3、客户端下钻/联动",
+    version="1.9.1",
+    description="给 pandas 用的经营驾驶舱图表库（HTML / Streamlit）：交互图表、KPI、客户端下钻和联动",
     long_description=read("README.md"),
     long_description_content_type="text/markdown",
     license="MIT",
@@ -27,7 +27,7 @@ setup(
         "问题反馈": "https://github.com/jupeter0v0/eazy_data_viz/issues",
     },
     python_requires=">=3.8",
-    packages=find_packages(include=["eazy_data_viz", "eazy_data_viz.*"]),
+    packages=find_namespace_packages(include=["eazy_data_viz", "eazy_data_viz.*"]),
     package_data={
         "eazy_data_viz": ["assets/*.js", "assets/*.json", "assets/maps/*.json",
                           "gallery/*.html", "gallery/*.py", "fonts/*"],

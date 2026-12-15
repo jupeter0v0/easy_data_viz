@@ -178,7 +178,7 @@
     var how = g.agg || (measure ? 'sum' : 'count');
     var limit = Math.min(spec.limit || 100, 500);
     var clickable = !!spec.link;
-    var link = (spec.link && state && state.link && state.link.sourceId === spec.id)
+    var link = (spec.link && state && state.link && state.link.sourceId === U.linkSourceId(spec))
       ? state.link : null;
     var groups = U.groupBy(rows, dims, measure, how);
     groups.sort(function (a, b) {
@@ -269,7 +269,7 @@
     var shown = rows.length > limit ? rows.slice(0, limit) : rows;
     // 联动：表格既可以「被图筛」（rows 已经过滤过），也可以「筛图」——
     // 后者说明这条联动是表格自己发起的，行不筛掉，只把命中的行高亮出来。
-    var link = (spec.link && state.link && state.link.sourceId === spec.id) ? state.link : null;
+    var link = (spec.link && state.link && state.link.sourceId === U.linkSourceId(spec)) ? state.link : null;
     var clickable = !!spec.link;
     var barCols = barColumns(spec, cols, kinds);
     var barColor = {}, barMax = {}, b, m;

@@ -80,7 +80,7 @@ from .suggest import (
     suggest,
 )
 
-__version__ = "1.9.0"
+__version__ = "1.9.1"
 
 __all__ = [
     "Chart",
@@ -237,7 +237,8 @@ def streamlit_dashboard(charts: list, *, cols: int = 2, title: str | None = None
     参数
     ----
     charts : Chart | list[Chart]
-        一张或多张图，放同一个看板里才能跨图联动。
+        一张或多张图。同一 Streamlit 页面上使用同名 link 的图可分开渲染；
+        导出单个离线看板请用 dashboard()。
     cols : int
         网格列数（默认 2）。
     title, desc, theme, palette
@@ -261,7 +262,7 @@ def streamlit_dashboard(charts: list, *, cols: int = 2, title: str | None = None
     >>> df = edv.sample_df()
     >>> charts = [edv.kpi(df, value="销售额", label="全年销售额"),
     ...           edv.bar(df, x="大区", y="销售额", link="g1")]
-    >>> result = edv.streamlit_dashboard(charts, title="经营驾驶舱")
+    >>> result = edv.streamlit_dashboard(charts, title="经营驾驶舱", on_select=lambda: None)
     >>> if result.select:
     ...     st.write("你点了：" + str(result.select.get("value")))
     """

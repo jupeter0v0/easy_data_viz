@@ -767,10 +767,12 @@
     return true;
   }
 
+  function linkSourceId(spec) { return spec._linkSourceId || spec.id; }
+
   function sourceSelection(spec, state) {
     if (!spec.link || !EazyViz.links) return null;
     var link = EazyViz.links[spec.link];
-    if (!link || link.sourceId !== spec.id) return null;
+    if (!link || link.sourceId !== linkSourceId(spec)) return null;
     var xdim = currentXDim(spec, state);
     if (!xdim) return null;
     var conds = linkConds(link);
@@ -2245,7 +2247,33 @@
   // 5. 页面状态 / 交互
   // ======================================================================
   EazyViz.charts = [];
-  EazyViz.links = {};
+  EazyViz.links = Object.create(null);
+  var linkListeners = [];
+  var mountCount = 0;
+  var resizeObserver = null;
+  var runtimeId = 'edv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+
+  EazyViz.subscribeLinkState = function (listener) {
+    linkListeners.push(listener);
+    return function () {
+      var index = linkListeners.indexOf(listener);
+      if (index >= 0) linkListeners.splice(index, 1);
+    };
+  };
+
+  function updateLinkState(group, link, notify) {
+    if (link) EazyViz.links[group] = link;
+    else delete EazyViz.links[group];
+    if (notify) linkListeners.slice().forEach(function (listener) {
+      try { listener(group, link || null); } catch (e) { /* isolate bridge errors */ }
+    });
+  }
+
+  EazyViz.receiveLinkState = function (group, link) {
+    updateLinkState(group, link ? makeLink(linkConds(link), link.sourceId) : null, false);
+    reRenderGroup(group);
+    syncFilterBar();
+  };
   EazyViz.page = {};
   EazyViz.dataStore = {};
   EazyViz.hints = false;
@@ -2348,7 +2376,7 @@
       // 发起联动的图自己不过滤（保持全量 + 高亮），其他图按类目过滤；
       // 单向出（out）的图永远只发起、不接收。
       // 多级下钻会带来多条条件（月=1月 AND 渠道=直销），能对上的列都收。
-      if (link.sourceId !== c.spec.id) {
+      if (link.sourceId !== linkSourceId(c.spec)) {
         var conds = linkConds(link);
         for (var ci = 0; ci < conds.length; ci++) {
           if (hasCol(c.data, conds[ci].dim)) f[conds[ci].dim] = conds[ci].value;
@@ -2604,7 +2632,7 @@
       };
     }
     var maps = EazyViz.nodeMaps || {};
-    var map = maps[spec.id] || maps[spec.type];
+    var map = maps[linkSourceId(spec)] || maps[spec.type];
     if (map) {
       var key = (p.data && p.data.nodeKey !== undefined) ? p.data.nodeKey : p.name;
       var hit = map[key];
@@ -2702,9 +2730,10 @@
       renderChart(c);
     }
     syncFilterBar();
-    if (EazyViz.onSelect) {
+    var onSelect = c.onSelect === undefined ? EazyViz.onSelect : c.onSelect;
+    if (onSelect) {
       try {
-        EazyViz.onSelect({
+        onSelect({
           chart: spec.id,
           title: spec.title || '',
           type: spec.type,
@@ -2732,47 +2761,52 @@
   function setLink(group, dim, value, chart) {
     // 单向进（in）的图不允许发起联动
     if (chart && chart.spec && !canSendLink(chart.spec)) return;
-    var sourceId = chart && chart.spec ? chart.spec.id : null;
+    var sourceId = chart && chart.spec ? linkSourceId(chart.spec) : null;
     // dim 传数组时表示「一次带多条条件」（多级下钻 / 多列筛选）
     var conds = (Object.prototype.toString.call(dim) === '[object Array]')
       ? dim
       : [{ dim: dim, value: value }];
     var next = makeLink(conds, sourceId);
     var cur = EazyViz.links[group];
-    if (!next || sameLink(cur, next)) {
-      delete EazyViz.links[group];
-    } else {
-      EazyViz.links[group] = next;
-    }
+    updateLinkState(group, !next || sameLink(cur, next) ? null : next, true);
     reRenderGroup(group);
   }
 
   function clearLink(group) {
-    delete EazyViz.links[group];
+    updateLinkState(group, null, true);
     reRenderGroup(group);
     syncFilterBar();
   }
 
+  function groupsInRoot(root) {
+    var groups = Object.create(null);
+    EazyViz.charts.forEach(function (c) {
+      if (c.spec.link && inRoot(c, root)) groups[c.spec.link] = true;
+    });
+    return Object.keys(groups);
+  }
+
   function syncFilterBar() {
-    var groups = Object.keys(EazyViz.links || {});
-    var html = '<span class="eazy-filters-label">联动筛选</span>';
-    for (var i = 0; i < groups.length; i++) {
-      var g = groups[i], link = EazyViz.links[g];
-      var conds = linkConds(link), parts = [];
-      for (var ci = 0; ci < conds.length; ci++) {
-        parts.push(esc(conds[ci].dim) + ' = <b>' + esc(conds[ci].value) + '</b>');
-      }
-      html += '<span class="eazy-chip"><span>' + parts.join(' · ') +
-        '</span><span class="eazy-chip-x" data-clear-link="' + esc(g) + '" title="清除">×</span></span>';
-    }
-    // 每个看板都有自己的筛选条：都刷一遍，别只刷最后挂载的那块。
     var roots = chartRoots();
     for (var k = 0; k < roots.length; k++) {
       var el = null;
       try { el = roots[k].querySelector('#eazy-filters'); } catch (e) { el = null; }
       if (!el) continue;
+      var groups = groupsInRoot(rootOf(el));
+      var html = '<span class="eazy-filters-label">联动筛选</span>', count = 0;
+      for (var i = 0; i < groups.length; i++) {
+        var g = groups[i], link = EazyViz.links[g];
+        if (!link) continue;
+        var conds = linkConds(link), parts = [];
+        for (var ci = 0; ci < conds.length; ci++) {
+          parts.push(esc(conds[ci].dim) + ' = <b>' + esc(conds[ci].value) + '</b>');
+        }
+        html += '<span class="eazy-chip"><span>' + parts.join(' · ') +
+          '</span><span class="eazy-chip-x" data-clear-link="' + esc(g) + '" title="清除">×</span></span>';
+        count += 1;
+      }
       el.innerHTML = html;
-      el.style.display = groups.length ? '' : 'none';
+      el.style.display = count ? '' : 'none';
     }
   }
 
@@ -2799,7 +2833,7 @@
     var keys = Object.keys(EazyViz.links), groups = [];
     for (var i = 0; i < keys.length; i++) {
       var lk = EazyViz.links[keys[i]];
-      if (lk && lk.sourceId === c.spec.id) { delete EazyViz.links[keys[i]]; groups.push(keys[i]); }
+      if (lk && lk.sourceId === linkSourceId(c.spec)) { updateLinkState(keys[i], null, true); groups.push(keys[i]); }
     }
     for (var j = 0; j < groups.length; j++) reRenderGroup(groups[j]);
   }
@@ -2815,14 +2849,14 @@
     var cur = EazyViz.links[group];
     if (drill.length) {
       // 整条下钻路径都作为联动条件：月=1月 AND 渠道=直销（不是只留最末一级）
-      var next = makeLink(drill, c.spec.id);
+      var next = makeLink(drill, linkSourceId(c.spec));
       if (!sameLink(cur, next)) {
-        EazyViz.links[group] = next;
+        updateLinkState(group, next, true);
         return true;
       }
       return false;
     }
-    if (cur && cur.sourceId === c.spec.id) { delete EazyViz.links[group]; return true; }
+    if (cur && cur.sourceId === linkSourceId(c.spec)) { updateLinkState(group, null, true); return true; }
     return false;
   }
 
@@ -2855,7 +2889,9 @@
     }
     for (i = 0; i < EazyViz.charts.length; i++) {
       var ch = EazyViz.charts[i];
-      if (root && !inRoot(ch, root)) continue;
+      if (root && !inRoot(ch, root) && !hit.some(function (c) {
+        return c.spec.link && c.spec.link === ch.spec.link;
+      })) continue;
       syncFilters(ch);
       renderChart(ch);
     }
@@ -2969,7 +3005,7 @@
             return;
           }
           if (el.hasAttribute('data-eazy-reset')) {
-            resetAll();
+            resetAll(rootOf(el));
             return;
           }
           if (el.hasAttribute('data-eazy-reset-drill')) {
@@ -2987,14 +3023,15 @@
           var cellDim = el.getAttribute('data-eazy-cell');
           if (cellDim !== null && cellDim !== undefined && cellDim !== '') {
             var cellChart = chartOfEl(el);
-            if (cellChart && cellChart.spec && cellChart.spec.link) {
+            if (cellChart && cellChart.spec && canSendLink(cellChart.spec)) {
               var cellVal = el.getAttribute('data-eazy-val');
               setLink(cellChart.spec.link, cellDim, cellVal, cellChart);
               syncFilterBar();
               // 表格单元格点击同样是「选中了一个数据点」：开了 on_select 就回传 Python
-              if (EazyViz.onSelect) {
+              var onSelect = cellChart.onSelect === undefined ? EazyViz.onSelect : cellChart.onSelect;
+              if (onSelect) {
                 try {
-                  EazyViz.onSelect({
+                  onSelect({
                     chart: cellChart.spec.id,
                     title: cellChart.spec.title || '',
                     type: 'table',
@@ -3020,13 +3057,27 @@
       }
     });
 
-    var onResize = debounce(resizeAll, 140);
-    global.addEventListener('resize', onResize);
-    if (global.ResizeObserver) {
-      try {
-        var ro = new ResizeObserver(debounce(resizeAll, 160));
-        EazyViz.charts.forEach(function (c) { ro.observe(c.el); });
-      } catch (err) { /* ignore */ }
+  }
+
+  function observeChart(c) {
+    // All v2 roots share one browser runtime. Install one window listener
+    // and one observer; per-root listeners survive reruns and duplicate work.
+    if (!EazyViz._resizeBound) {
+      EazyViz._resizeBound = true;
+      global.addEventListener('resize', debounce(resizeAll, 140));
+      if (global.ResizeObserver) {
+        try { resizeObserver = new global.ResizeObserver(debounce(resizeAll, 160)); }
+        catch (err) { /* window resize still works */ }
+      }
+    }
+    if (resizeObserver && c.el) resizeObserver.observe(c.el);
+  }
+
+  function disposeChart(c) {
+    if (resizeObserver && c.el) resizeObserver.unobserve(c.el);
+    if (EazyViz.nodeMaps) delete EazyViz.nodeMaps[linkSourceId(c.spec)];
+    if (c.ec && c.ec.dispose) {
+      try { c.ec.dispose(); } catch (err) { /* already disposed */ }
     }
   }
 
@@ -3071,15 +3122,21 @@
   }
 
   // 一键重置：清联动 + 清每张图的下钻，回到初始视图
-  function resetAll() {
-    EazyViz.links = {};
+  function resetAll(root) {
+    var groups = root ? groupsInRoot(root) : Object.keys(EazyViz.links);
+    groups.forEach(function (group) {
+      if (EazyViz.links[group]) updateLinkState(group, null, true);
+    });
     for (var i = 0; i < EazyViz.charts.length; i++) {
       var c = EazyViz.charts[i];
-      c.zoomPath = null;   // 旭日图也回到根，别停在某个圈里
-      if (c.state && c.state.drill) c.state.drill = [];
+      if (inRoot(c, root)) {
+        c.zoomPath = null;
+        if (c.state && c.state.drill) c.state.drill = [];
+      } else if (groups.indexOf(c.spec.link) < 0) {
+        continue;
+      }
       syncFilters(c);
       renderChart(c);
-      renderToolbar(c);
     }
     syncFilterBar();
   }
@@ -3093,23 +3150,52 @@
   EazyViz.resetAll = resetAll;
   EazyViz.chartOfEl = chartOfEl;
 
-  EazyViz.init = function (page, rootEl) {
+  function removeDetachedSources() {
+    var ids = Object.create(null);
+    EazyViz.charts.forEach(function (c) { ids[linkSourceId(c.spec)] = true; });
+    Object.keys(EazyViz.links).forEach(function (group) {
+      var source = EazyViz.links[group].sourceId;
+      if (source && source.indexOf(runtimeId + ':') === 0 && !ids[source]) {
+        updateLinkState(group, null, true);
+        reRenderGroup(group);
+      }
+    });
+  }
+
+  EazyViz.pruneDetached = function () {
+    EazyViz.charts = EazyViz.charts.filter(function (c) {
+      if (c.el && c.el.isConnected) return true;
+      disposeChart(c);
+      return false;
+    });
+    removeDetachedSources();
+    syncFilterBar();
+  };
+
+  EazyViz.init = function (page, rootEl, options) {
     EazyViz.page = page || {};
+    options = options || {};
+    var scope = rootEl || document;
+    var shared = !!(rootEl || EazyViz.page.linkAcrossFrames);
+    if (shared && !scope.__eazyMountId) scope.__eazyMountId = runtimeId + ':' + (++mountCount);
     // 同一个页面可能挂了几个看板：不能每次 init 都把别人的图清掉，
     // 否则后面的看板一初始化，前面看板的联动就失效了。
     // 这里只剔除已经从 DOM 上摘掉的图（streamlit rerun 会换 innerHTML）。
-    var alive = [];
+    var alive = [], previous = Object.create(null);
     for (var ai = 0; ai < (EazyViz.charts || []).length; ai++) {
       var oldc = EazyViz.charts[ai];
       if (oldc.el && oldc.el.isConnected) alive.push(oldc);
-      else if (oldc.ec && oldc.ec.dispose) { try { oldc.ec.dispose(); } catch (e0) { /* ignore */ } }
+      else {
+        if (oldc.mount === scope) previous[oldc.spec.id] = oldc;
+        disposeChart(oldc);
+      }
     }
     EazyViz.charts = alive;
-    if (!alive.length) EazyViz.links = {};
+    if (!alive.length && !shared) EazyViz.links = Object.create(null);
     EazyViz.hints = !!EazyViz.page.hints;
     EazyViz.selection = EazyViz.page.selection || null;
     EazyViz.cardStyle = EazyViz.page.cardStyle || 'default';
-    EazyViz.dataStore = global.EAZY_DATA || {};
+    EazyViz.dataStore = options.dataStore || global.EAZY_DATA || {};
     EazyViz.scope = rootEl || null;
     EazyViz.host = (rootEl && rootEl.host) ? rootEl.host : null;
     EazyViz.page.palette = PALETTES[EazyViz.page.palette] ? EazyViz.page.palette : 'google';
@@ -3124,21 +3210,32 @@
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       var idx = Number(el.getAttribute('data-eazy-chart'));
-      var spec = (EazyViz.page.charts || [])[idx];
-      if (!spec) continue;
+      var original = (EazyViz.page.charts || [])[idx];
+      if (!original) continue;
+      if (alive.some(function (c) { return c.el === el; })) continue;
+      var spec = {};
+      Object.keys(original).forEach(function (key) { spec[key] = original[key]; });
+      if (shared) spec._linkSourceId = scope.__eazyMountId + ':' + spec.id;
+      var old = previous[spec.id];
       var themeName = spec.theme || EazyViz.page.theme || 'light';
       var palName = spec.palette || EazyViz.page.palette || 'google';
       var c = {
-        spec: spec, el: el, index: idx,
+        spec: spec, el: el, index: idx, mount: scope, onSelect: options.onSelect,
         paletteName: palName,
         theme: themeFor(themeName, palName),
-        state: { filters: {}, drill: [], legendSel: null },
+        state: old ? old.state : { filters: {}, drill: [], legendSel: null },
+        zoomPath: old ? old.zoomPath : null,
         data: spec.dataRef ? EazyViz.dataStore[spec.dataRef] : null,
         ec: null, _w: 0
       };
       EazyViz.charts.push(c);
+      observeChart(c);
     }
-    EazyViz.charts.forEach(function (c) { renderChart(c); });
+    removeDetachedSources();
+    EazyViz.charts.forEach(function (c) {
+      syncFilters(c);
+      renderChart(c);
+    });
     syncFilterBar();
     bindGlobalEvents();
     // 窄屏（手机 / 窄侧栏）先把画布高度收一收，再让 ECharts 按新高度重排
@@ -3169,6 +3266,7 @@
       makeValueAxis: makeValueAxis, tooltipBox: tooltipBox, axisTooltip: axisTooltip,
       sourceSelection: sourceSelection, dimItem: dimItem, emptyOption: emptyOption,
       linkMode: linkMode, canSendLink: canSendLink, canRecvLink: canRecvLink,
+      linkSourceId: linkSourceId,
     linkConds: linkConds, sameLink: sameLink,
       yoyPlan: yoyPlan,
     nameOrder: nameOrder, yoyGrowth: yoyGrowth, yoyItem: yoyItem,

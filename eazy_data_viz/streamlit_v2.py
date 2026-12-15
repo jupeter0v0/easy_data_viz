@@ -65,20 +65,14 @@ export default function (component) {
   function boot() {
     const mount = (root.querySelector ? root.querySelector('#eazy-v2-mount') : null) || root;
     if (payload.html) mount.innerHTML = payload.html;
-    window.EAZY_DATA = payload.data_store || {};
-    window.EAZY_MAPS = payload.maps || {};
-    window.EAZY_CITIES = payload.cities || {};
+    // Map assets are immutable and may be used later by another component.
+    window.EAZY_MAPS = Object.assign(window.EAZY_MAPS || {}, payload.maps || {});
+    window.EAZY_CITIES = Object.assign(window.EAZY_CITIES || {}, payload.cities || {});
     if (!window.EazyViz) throw new Error('eazy.js 未加载');
-    // 只有调用方显式传了 on_select（data.trigger 为真）才把点击回传 Python；
-    // 否则 onSelect 置空，点图 / 联动 / 下钻全部在浏览器内完成，不触发脚本 rerun。
-    if (payload.trigger) {
-      window.EazyViz.onSelect = function (info) {
-        try { setTriggerValue('select', info); } catch (e) { /* 忽略 */ }
-      };
-    } else {
-      window.EazyViz.onSelect = null;
-    }
-    window.EazyViz.init(payload.page || {}, root);
+    const onSelect = payload.trigger ? function (info) {
+      try { setTriggerValue('select', info); } catch (e) { /* ignore stale component */ }
+    } : null;
+    window.EazyViz.init(payload.page || {}, root, { dataStore: payload.data_store || {}, onSelect });
     if (host && host.setAttribute) {
       host.setAttribute('data-eazy-ready', '1');
       host.setAttribute('data-eazy-count',
@@ -102,7 +96,8 @@ export default function (component) {
     return;
   }
 
-  requestAnimationFrame(function () {
+  const bootFrame = requestAnimationFrame(function () {
+    if (host && !host.isConnected) return;
     try {
       boot();
     } catch (err) {
@@ -112,6 +107,12 @@ export default function (component) {
       root.appendChild(box);
     }
   });
+  return function () {
+    cancelAnimationFrame(bootFrame);
+    requestAnimationFrame(function () {
+      if (window.EazyViz) window.EazyViz.pruneDetached();
+    });
+  };
 }
 """
 

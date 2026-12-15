@@ -1,19 +1,6 @@
-# -*- coding: utf-8 -*-
-"""北京区级地图组件示例：16 个市辖区填色 + 气泡 + 明细表。
+"""北京区级经营示例：离线填色、区级筛选和明细，不使用外部地图服务。"""
 
-运行：
-    py examples/beijing_map_demo.py        # 生成 beijing_map_demo.html 并自动打开
-
-要点：
-    edv.beijing_map(df, region="区", value="销售额") 等价于
-    edv.geo_map(df, region="区", value="销售额", map="beijing")；
-    区名写 "朝阳" 或 "朝阳区" 都能匹配。
-"""
-import os
-
-import pandas as pd
-
-import eazy_data_viz as edv
+from _demo import edv, pd, save_page
 
 DATA = [
     ("东城区", 52.0, 1820, 9),
@@ -34,19 +21,23 @@ DATA = [
     ("延庆区", 18.0, 560, 3),
 ]
 
-df = pd.DataFrame(DATA, columns=["区", "销售额", "订单数", "门店数"])
-df["万元/店"] = (df["销售额"] / df["门店数"]).round(1)
 
-charts = [
-    edv.beijing_map(df, region="区", value="销售额",
-                    title="北京各区销售额", labels=True, height=540),
-    edv.geo_map(df, region="区", value="订单数", map="beijing",
-                title="北京各区订单数", labels=True, height=540),
-    edv.table(df, columns=["区", "销售额", "订单数", "门店数", "万元/店"],
-              title="各区明细", total=True, bar="销售额", height=520),
-]
+def build():
+    df = pd.DataFrame(DATA, columns=["区", "销售额（万元）", "订单数", "门店数"])
+    # 两张不同口径的地图共享区名。点一个区，按同一维度过滤。
+    return edv.dashboard(
+        edv.beijing_map(df, region="区", value="销售额（万元）", link="bj",
+                        title="销售规模", labels=True, height=440),
+        edv.geo_map(df, region="区", value="订单数", map="beijing", link="bj",
+                    title="订单规模", labels=True, height=440),
+        edv.table(df, columns=list(df.columns), total=True, bar="销售额（万元）",
+                  title="逐区核对 · 合成数据", link=("bj", "in"), height=440),
+        grid=(2, 2), layout=[[1, 1], [1, 1], [1, 2]],
+        title="北京各区销售对比",
+        desc="销售额单位：万元。地图接受「朝阳」和「朝阳区」等写法。",
+        card_style="card",
+    )
+
 
 if __name__ == "__main__":
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "beijing_map_demo.html")
-    edv.dashboard(charts, cols=2, title="北京区级地图组件 · 示例").save(out, inline=True)
-    print("saved:", out)
+    save_page(build(), "beijing_map_demo.html")
