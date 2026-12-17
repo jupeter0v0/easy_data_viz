@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.gauge(
+easy_data_viz.gauge(
     value,
     *,
     label=None,
@@ -46,7 +46,7 @@ eazy_data_viz.gauge(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 chart = edv.gauge(87.5, max=100, fmt="percent", label="目标达成率")
 chart.save("gauge.html")

@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.funnel(
+easy_data_viz.funnel(
     data,
     names,
     values=None,
@@ -53,7 +53,7 @@ eazy_data_viz.funnel(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({"阶段": ["咨询", "报价", "签约"], "客户": [120, 65, 25]})
 chart = edv.funnel(df, names="阶段", values="客户")

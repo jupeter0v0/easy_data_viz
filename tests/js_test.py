@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
-"""前端（eazy.js）逻辑 + 交互回归测试。
+"""前端（easy.js）逻辑 + 交互回归测试。
 
-做法：用真实的 eazy_data_viz 页面（echarts + eazy.js 内联），在页面末尾注入断言脚本，
+做法：用真实的 easy_data_viz 页面（echarts + easy.js 内联），在页面末尾注入断言脚本，
 再用 headless Chrome 跑一遍并 dump-dom，读取结果节点。
 
 运行：python tests/js_test.py
 """
 import io
-import json
 import os
 import tempfile
 import re
@@ -17,10 +16,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import eazy_data_viz  # noqa: E402
+import easy_data_viz  # noqa: E402
 
-TMP = os.path.join(tempfile.gettempdir(), "eazy_data_viz_js_test")
-CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
+TMP = os.path.join(tempfile.gettempdir(), "easy_data_viz_js_test")
+CHROME = os.environ.get("CHROME_PATH", "C:/Program Files/Google/Chrome/Application/chrome.exe")
 
 TEST_JS = r"""
 <script>
@@ -30,9 +29,9 @@ TEST_JS = r"""
   function ok(name, cond, extra) {
     if (cond) { P += 1; } else { RES.push(name + (extra ? ('[' + extra + ']') : '')); }
   }
-  function core() { return EazyViz.core; }
-  function rows(id) { return (EazyViz.dataStore[id] || {}).rows || []; }
-  function chart(i) { return EazyViz.charts[i]; }
+  function core() { return EasyViz.core; }
+  function rows(id) { return (EasyViz.dataStore[id] || {}).rows || []; }
+  function chart(i) { return EasyViz.charts[i]; }
 
   var c0 = chart(0), c1 = chart(1), c2 = chart(2);
   var ck = chart(13), cp = chart(14), cd = chart(18);
@@ -40,8 +39,8 @@ TEST_JS = r"""
   try {
 
   // ---------------- 纯逻辑 ----------------
-  ok('charts-count', EazyViz.charts.length === 22, EazyViz.charts.length);
-  ok('dataStore', Object.keys(EazyViz.dataStore).length >= 1);
+  ok('charts-count', EasyViz.charts.length === 22, EasyViz.charts.length);
+  ok('dataStore', Object.keys(EasyViz.dataStore).length >= 1);
   ok('fmt-compact', core0.fmtValue(12345678, 'compact') === '1235万', core0.fmtValue(12345678, 'compact'));
   ok('fmt-percent', core0.fmtValue(12.5, 'percent') === '12.5%', core0.fmtValue(12.5, 'percent'));
   ok('fmt-thousands', core0.fmtValue(1234567, 'thousands') === '1,234,567', core0.fmtValue(1234567, 'thousands'));
@@ -123,10 +122,10 @@ TEST_JS = r"""
 
   // ---------------- 地图 ----------------
   var cm = chart(15), cb = chart(16), cf = chart(17);
-  ok('maps-payload', !!(window.EAZY_MAPS && window.EAZY_MAPS.china),
-     Object.keys(window.EAZY_MAPS || {}).join(','));
-  ok('cities-payload', !!(window.EAZY_CITIES && window.EAZY_CITIES['广州市']),
-     !!window.EAZY_CITIES);
+  ok('maps-payload', !!(window.EASY_MAPS && window.EASY_MAPS.china),
+     Object.keys(window.EASY_MAPS || {}).join(','));
+  ok('cities-payload', !!(window.EASY_CITIES && window.EASY_CITIES['广州市']),
+     !!window.EASY_CITIES);
   try {
     var om = cm.ec.getOption();
     ok('geo_map-series', om.series && om.series.length === 1 && om.series[0].type === 'map',
@@ -155,14 +154,14 @@ TEST_JS = r"""
 
   // 每张图都能 buildOption 且 series 非空
   var types = [];
-  EazyViz.charts.forEach(function (c) {
+  EasyViz.charts.forEach(function (c) {
     types.push(c.spec.type);
     if (c.spec.type === 'kpi') {
       ok('kpi-html-' + c.index, /总销售额|平均|KPI 进阶/.test(c.el.innerHTML), c.el.innerHTML.slice(0, 30));
       return;
     }
     // 表格/瓦片等 HTML 图没有 ECharts option，单独断言它们渲染出了内容
-    if (EazyViz.core.htmlBuilders[c.spec.type]) {
+    if (EasyViz.core.htmlBuilders[c.spec.type]) {
       var nChild = c.el.children.length;
       ok('html-' + c.spec.type + '-' + c.index, nChild > 0, nChild);
       return;
@@ -175,7 +174,7 @@ TEST_JS = r"""
   } catch (e) { RES.push('SETUP-EXC:' + (e && e.message)); }
 
   // ---------------- 交互：下钻 / 返回 ----------------
-  // 直接驱动 EazyViz 的点击处理器（等价于用户点击某个类目）：
+  // 直接驱动 EasyViz 的点击处理器（等价于用户点击某个类目）：
   // 真实 ECharts click 回调参数形如 {componentType:'series', name:..., seriesIndex:0, value:...}
   function clickCat(c, cat, val) {
     ok('ec-ready-' + c.index, !!(c && c.ec), c && c.spec && c.spec.type);
@@ -193,7 +192,7 @@ TEST_JS = r"""
   });
   steps.push(function () {
     ok('drill-state', c0.state.drill.length === 1, JSON.stringify(c0.state.drill));
-    var crumb = document.querySelector('[data-eazy-toolbar="0"] .eazy-crumb');
+    var crumb = document.querySelector('[data-easy-toolbar="0"] .easy-crumb');
     ok('drill-crumb', !!crumb && /›/.test(crumb.textContent) && crumb.textContent.replace(/\s/g, '').length > 1, crumb && crumb.textContent);
     ok('drill-back-btn', !!document.querySelector('[data-back="0"]'));
     var back = document.querySelector('[data-back="0"]');
@@ -209,17 +208,17 @@ TEST_JS = r"""
     clickCat(cd, gd[0].key, gd[0].value);
   });
   steps.push(function () {
-    ok('drill-link-both', cd.state.drill.length === 1 && !!(EazyViz.links || {})['g1'],
-       cd.state.drill.length + '/' + JSON.stringify((EazyViz.links || {})['g1'] || null));
+    ok('drill-link-both', cd.state.drill.length === 1 && !!(EasyViz.links || {})['g1'],
+       cd.state.drill.length + '/' + JSON.stringify((EasyViz.links || {})['g1'] || null));
     // 1.5.6 起两个重置合并成页脚的一个「重置」
-    var btn = document.querySelector('.eazy-footbar [data-eazy-reset]');
+    var btn = document.querySelector('.easy-footbar [data-easy-reset]');
     ok('drill-reset-btn', !!btn, btn && btn.textContent);
     if (btn) btn.click();
   });
   steps.push(function () {
     ok('drill-reset-all', cd.state.drill.length === 0, cd.state.drill.length);
-    ok('drill-reset-own-link', !(EazyViz.links || {})['g1'], JSON.stringify(EazyViz.links || {}));
-    ok('drill-reset-api', typeof EazyViz.resetDrill === 'function');
+    ok('drill-reset-own-link', !(EasyViz.links || {})['g1'], JSON.stringify(EasyViz.links || {}));
+    ok('drill-reset-api', typeof EasyViz.resetDrill === 'function');
   });
 
   // ---------------- 交互：联动 ----------------
@@ -231,22 +230,22 @@ TEST_JS = r"""
     clickCat(c1, g1[0].key, g1[0].value);
   });
   steps.push(function () {
-    ok('link-set', Object.keys(EazyViz.links).length >= 1, JSON.stringify(EazyViz.links));
-    var bar = document.getElementById('eazy-filters');
+    ok('link-set', Object.keys(EasyViz.links).length >= 1, JSON.stringify(EasyViz.links));
+    var bar = document.getElementById('easy-filters');
     ok('link-chips', bar && bar.style.display !== 'none' && bar.textContent.length > 4, bar && bar.textContent.slice(0, 40));
     clickCat(c1, linkSpec._testCat, linkSpec._testVal);  // 再点一次 = 取消
   });
   steps.push(function () {
-    ok('link-cleared', Object.keys(EazyViz.links).length === 0, JSON.stringify(EazyViz.links));
+    ok('link-cleared', Object.keys(EasyViz.links).length === 0, JSON.stringify(EasyViz.links));
   });
 
   // ---------------- 交互：表格 ↔ 图表 双向联动 ----------------
   var tbl = chart(19);
   var tblCat = null, tblVal = null;
   function cellOf(col) {
-    var tds = tbl.el.querySelectorAll('td[data-eazy-cell]');
+    var tds = tbl.el.querySelectorAll('td[data-easy-cell]');
     for (var i = 0; i < tds.length; i++) {
-      if (tds[i].getAttribute('data-eazy-cell') === col) return tds[i];
+      if (tds[i].getAttribute('data-easy-cell') === col) return tds[i];
     }
     return null;
   }
@@ -256,53 +255,53 @@ TEST_JS = r"""
   steps.push(function () {
     var cell = cellOf('大区');
     ok('tbl-cell-exists', !!cell);
-    ok('tbl-cell-attr', !!cell && cell.getAttribute('data-eazy-val') === cell.textContent.trim(),
-       cell && (cell.getAttribute('data-eazy-val') + '/' + cell.textContent.trim()));
+    ok('tbl-cell-attr', !!cell && cell.getAttribute('data-easy-val') === cell.textContent.trim(),
+       cell && (cell.getAttribute('data-easy-val') + '/' + cell.textContent.trim()));
     // 数值列不该变成可点的联动源
-    var numCell = tbl.el.querySelector('td.eazy-bar-cell');
-    ok('tbl-num-cell-not-link', !!numCell && !numCell.hasAttribute('data-eazy-cell'));
+    var numCell = tbl.el.querySelector('td.easy-bar-cell');
+    ok('tbl-num-cell-not-link', !!numCell && !numCell.hasAttribute('data-easy-cell'));
     if (cell) fire(cell);
   });
   steps.push(function () {
-    var lk = (EazyViz.links || {}).g1 || null;
+    var lk = (EasyViz.links || {}).g1 || null;
     ok('tbl-link-set', !!lk && lk.sourceId === tbl.spec.id && lk.dim === '大区', JSON.stringify(lk));
     ok('tbl-chart-filtered', !!c1.state.filters['大区'], JSON.stringify(c1.state.filters));
-    ok('tbl-row-hit', tbl.el.querySelectorAll('tr.eazy-row-hit').length > 0,
-       tbl.el.querySelectorAll('tr.eazy-row-hit').length);
+    ok('tbl-row-hit', tbl.el.querySelectorAll('tr.easy-row-hit').length > 0,
+       tbl.el.querySelectorAll('tr.easy-row-hit').length);
     ok('tbl-keeps-rows', tbl.el.querySelectorAll('tbody tr').length === 5,
        tbl.el.querySelectorAll('tbody tr').length);
     var cell = cellOf('大区');
     if (cell) fire(cell);
   });
   steps.push(function () {
-    ok('tbl-link-cleared', !(EazyViz.links || {}).g1, JSON.stringify(EazyViz.links || {}));
-    ok('tbl-hit-cleared', tbl.el.querySelectorAll('tr.eazy-row-hit').length === 0);
+    ok('tbl-link-cleared', !(EasyViz.links || {}).g1, JSON.stringify(EasyViz.links || {}));
+    ok('tbl-hit-cleared', tbl.el.querySelectorAll('tr.easy-row-hit').length === 0);
     var gd = core0.groupBy(core0.rowsOf(c1.data), [c1.spec.roles.x], c1.spec.roles.y, 'sum');
     tblCat = gd[0].key; tblVal = gd[0].value;
     clickCat(c1, tblCat, tblVal);
   });
   steps.push(function () {
     ok('tbl-filtered-by-chart', !!tbl.state.filters['产品'], JSON.stringify(tbl.state.filters));
-    ok('tbl-no-hit-when-target', tbl.el.querySelectorAll('tr.eazy-row-hit').length === 0,
-       tbl.el.querySelectorAll('tr.eazy-row-hit').length);
-    var tb = document.querySelector('[data-eazy-toolbar="19"]');
+    ok('tbl-no-hit-when-target', tbl.el.querySelectorAll('tr.easy-row-hit').length === 0,
+       tbl.el.querySelectorAll('tr.easy-row-hit').length);
+    var tb = document.querySelector('[data-easy-toolbar="19"]');
     // 1.5.6：操作提示小字默认关闭，hints 打开后才出现
     ok('tbl-toolbar-hint-off', !tb || !/单元格/.test(tb.textContent), tb && tb.textContent.slice(0, 30));
-    EazyViz.hints = true;
+    EasyViz.hints = true;
     core0.renderToolbar(tbl);
-    ok('tbl-toolbar-hint-on', /单元格/.test(tbl.el.closest('.eazy-card').textContent),
-       tbl.el.closest('.eazy-card').textContent.slice(0, 40));
-    EazyViz.hints = false;
+    ok('tbl-toolbar-hint-on', /单元格/.test(tbl.el.closest('.easy-card').textContent),
+       tbl.el.closest('.easy-card').textContent.slice(0, 40));
+    EasyViz.hints = false;
     core0.renderToolbar(tbl);
     clickCat(c1, tblCat, tblVal);
   });
 
   // ---------------- KPI 卡片 ----------------
   steps.push(function () {
-    ok('kpi-value', ck.el.querySelectorAll('.eazy-kpi-value').length === 1);
+    ok('kpi-value', ck.el.querySelectorAll('.easy-kpi-value').length === 1);
     ok('kpi-badge', /目标/.test(ck.el.textContent));
-    ok('kpi-spark', !!ck.el.querySelector('.eazy-kpi-sparkwrap svg'));
-    ok('kpi-progress', !!ck.el.querySelector('.eazy-kpi-progress'));
+    ok('kpi-spark', !!ck.el.querySelector('.easy-kpi-sparkwrap svg'));
+    ok('kpi-progress', !!ck.el.querySelector('.easy-kpi-progress'));
     ok('kpi-hint', /联动组/.test(ck.el.textContent));
     ok('kpi-title-clean', !ck.spec.title, String(ck.spec.title));
   });
@@ -315,19 +314,19 @@ TEST_JS = r"""
   steps.push(function () {
     var now = ck.el.textContent.replace(/\s+/g, '');
     ok('kpi-rerender-on-link', now !== kpiText0, now.slice(0, 40));
-    clickCat(c1, Object.keys(EazyViz.links).length ? c1.spec._testCat : c1.spec._testCat,
+    clickCat(c1, Object.keys(EasyViz.links).length ? c1.spec._testCat : c1.spec._testCat,
              c1.spec._testVal);
   });
 
   // ---------------- 配色库 ----------------
   // ---------------- 卡片代码面板 ----------------
   steps.push(function () {
-    var btn = document.querySelector('[data-eazy-code="0"]');
-    var box = document.querySelector('[data-eazy-codebox="0"]');
+    var btn = document.querySelector('[data-easy-code="0"]');
+    var box = document.querySelector('[data-easy-codebox="0"]');
     ok('code-btn', !!btn, btn && btn.textContent);
     ok('code-hidden', !!box && !box.classList.contains('is-open'));
     var text = box ? (box.querySelector('code') || {}).textContent || '' : '';
-    ok('code-text', /eazy_data_viz\.[a-z_]+\(df/.test(text), text.slice(0, 48));
+    ok('code-text', /easy_data_viz\.[a-z_]+\(df/.test(text), text.slice(0, 48));
     if (btn) btn.click();
     ok('code-open', !!box && box.classList.contains('is-open'));
     if (btn) btn.click();
@@ -346,7 +345,7 @@ TEST_JS = r"""
     ok('palette-setfunc', typeof core0.setPalette === 'function');
     ok('palette-switch', (function () {
       core0.setPalette('morandi');
-      var t2 = EazyViz.charts[0].theme;
+      var t2 = EasyViz.charts[0].theme;
       var okk = t2.palette[0] === '#8fa3b0';
       core0.setPalette('google');
       return okk;
@@ -355,11 +354,11 @@ TEST_JS = r"""
 
   // ---------------- 词云形状（canvas 引擎） ----------------
   steps.push(function () {
-    var cw = EazyViz.charts[20], cc = EazyViz.charts[21];
+    var cw = EasyViz.charts[20], cc = EasyViz.charts[21];
     ok('wc-shape-spec', !!(cw.spec.shape && cw.spec.shape.type === 'builtin'
        && cw.spec.shape.name === 'star'), JSON.stringify(cw.spec.shape));
-    ok('wc-css-spec', !EazyViz.charts[21].spec.shape);
-    var cv = document.querySelectorAll('canvas.eazy-wc-canvas');
+    ok('wc-css-spec', !EasyViz.charts[21].spec.shape);
+    var cv = document.querySelectorAll('canvas.easy-wc-canvas');
     ok('wc-canvas-count', cv.length === 1, cv.length);
     var c0cv = cv[0];
     if (c0cv) {
@@ -382,9 +381,9 @@ TEST_JS = r"""
       }
       ok('wc-inside', inside === boxes.length, inside + '/' + boxes.length);
     }
-    var wcOld = (cc.el.querySelectorAll('.eazy-wc-word') || []).length;
-    ok('wc-css-mode', wcOld >= 10 && !cc.el.querySelector('canvas.eazy-wc-canvas'), wcOld);
-    ok('wc-hook', typeof EazyViz.htmlHooks === 'object' && typeof EazyViz.htmlHooks.wordcloud === 'function');
+    var wcOld = (cc.el.querySelectorAll('.easy-wc-word') || []).length;
+    ok('wc-css-mode', wcOld >= 10 && !cc.el.querySelector('canvas.easy-wc-canvas'), wcOld);
+    ok('wc-hook', typeof EasyViz.htmlHooks === 'object' && typeof EasyViz.htmlHooks.wordcloud === 'function');
   });
 
   var i = 0;
@@ -412,63 +411,63 @@ TEST_JS = r"""
 
 
 def build_page():
-    df = eazy_data_viz.sample_df(rows=800, seed=11)
+    df = easy_data_viz.sample_df(rows=800, seed=11)
     charts = [
-        eazy_data_viz.bar(df, x="大区", y="销售额", drill=["大区", "产品"], title="下钻：大区→产品"),
-        eazy_data_viz.bar(df, x="产品", y="销售额", link="g1", title="联动：产品"),
-        eazy_data_viz.line(df, x="月份", y="销售额", link="g1", title="联动：趋势"),
-        eazy_data_viz.pie(df, names="渠道", values="销售额", title="饼图"),
-        eazy_data_viz.scatter(df, x="订单数", y="销售额", size="客户数", title="散点"),
-        eazy_data_viz.histogram(df, column="销售额", bins=16, title="直方图"),
-        eazy_data_viz.heatmap(df, x="月份", y="大区", value="销售额", title="热力图"),
-        eazy_data_viz.box(df, x="渠道", y="利润", title="箱线图"),
-        eazy_data_viz.funnel(df, names="渠道", values="订单数", title="漏斗"),
-        eazy_data_viz.treemap(df, path=["大区", "产品"], value="销售额", title="矩形树图"),
-        eazy_data_viz.gauge(73.5, label="目标完成率", unit="%", title="仪表盘"),
-        eazy_data_viz.kpi(df, value="销售额", agg="sum", label="总销售额", title="KPI"),
-        eazy_data_viz.combo(df, x="月份", bar="销售额", line="利润", title="组合图"),
-        eazy_data_viz.kpi(df, value="销售额", agg="sum", label="KPI 进阶", delta=0.128,
+        easy_data_viz.bar(df, x="大区", y="销售额", drill=["大区", "产品"], title="下钻：大区→产品"),
+        easy_data_viz.bar(df, x="产品", y="销售额", link="g1", title="联动：产品"),
+        easy_data_viz.line(df, x="月份", y="销售额", link="g1", title="联动：趋势"),
+        easy_data_viz.pie(df, names="渠道", values="销售额", title="饼图"),
+        easy_data_viz.scatter(df, x="订单数", y="销售额", size="客户数", title="散点"),
+        easy_data_viz.histogram(df, column="销售额", bins=16, title="直方图"),
+        easy_data_viz.heatmap(df, x="月份", y="大区", value="销售额", title="热力图"),
+        easy_data_viz.box(df, x="渠道", y="利润", title="箱线图"),
+        easy_data_viz.funnel(df, names="渠道", values="订单数", title="漏斗"),
+        easy_data_viz.treemap(df, path=["大区", "产品"], value="销售额", title="矩形树图"),
+        easy_data_viz.gauge(73.5, label="目标完成率", unit="%", title="仪表盘"),
+        easy_data_viz.kpi(df, value="销售额", agg="sum", label="总销售额", title="KPI"),
+        easy_data_viz.combo(df, x="月份", bar="销售额", line="利润", title="组合图"),
+        easy_data_viz.kpi(df, value="销售额", agg="sum", label="KPI 进阶", delta=0.128,
                  delta_label="同比", target=2000000, spark="销售额", spark_x="月份",
                  hint="联动组演示", link="g1"),
-        eazy_data_viz.bar(df, x="月份", y="销售额", color="产品", title="配色表格图").palette("tableau"),
-        eazy_data_viz.geo_map(df.groupby("省份", as_index=False)["销售额"].sum(),
+        easy_data_viz.bar(df, x="月份", y="销售额", color="产品", title="配色表格图").palette("tableau"),
+        easy_data_viz.geo_map(df.groupby("省份", as_index=False)["销售额"].sum(),
                               region="省份", value="销售额", title="中国地图"),
-        eazy_data_viz.map_bubble(df.groupby("城市", as_index=False)["销售额"].sum(),
+        easy_data_viz.map_bubble(df.groupby("城市", as_index=False)["销售额"].sum(),
                                  region="城市", value="销售额", title="城市气泡"),
-        eazy_data_viz.map_flow(
+        easy_data_viz.map_flow(
             __import__("pandas").DataFrame({
                 "出发城市": ["北京市", "上海市", "广州市", "成都市"],
                 "到达城市": ["广州市", "成都市", "上海市", "北京市"],
                 "件数": [320, 280, 260, 180]}),
             source="出发城市", target="到达城市", value="件数", title="城市飞线"),
-        eazy_data_viz.bar(df, x="渠道", y="销售额", drill=["渠道", "产品"], link="g1",
+        easy_data_viz.bar(df, x="渠道", y="销售额", drill=["渠道", "产品"], link="g1",
                            title="下钻 + 联动"),
-        eazy_data_viz.table(df, columns=["大区", "产品", "销售额"], limit=5, index=True,
+        easy_data_viz.table(df, columns=["大区", "产品", "销售额"], limit=5, index=True,
                             total=True, bar="销售额", link="g1", height=360,
                             title="明细联动表"),
-        eazy_data_viz.wordcloud(df, names="城市", values="销售额", top_n=20,
+        easy_data_viz.wordcloud(df, names="城市", values="销售额", top_n=20,
                                 shape="star", height=300, title="词云形状"),
-        eazy_data_viz.wordcloud(df, names="城市", values="销售额", top_n=20,
+        easy_data_viz.wordcloud(df, names="城市", values="销售额", top_n=20,
                                 height=300, title="词云旧版"),
     ]
     # 中文单位：链式 unit() 只写进 spec，不影响页面里的图表数量
-    _u1 = eazy_data_viz.bar(df, x="大区", y="销售额").unit("万")
+    _u1 = easy_data_viz.bar(df, x="大区", y="销售额").unit("万")
     assert _u1.spec["unit"] == "万", _u1.spec.get("unit")
-    _u2 = eazy_data_viz.line(df, x="月份", y="销售额").unit(1e6)
+    _u2 = easy_data_viz.line(df, x="月份", y="销售额").unit(1e6)
     assert _u2.spec["unit"] == 1000000, _u2.spec.get("unit")
-    _u3 = eazy_data_viz.kpi(df, value="销售额", agg="sum").unit("百万")
+    _u3 = easy_data_viz.kpi(df, value="销售额", agg="sum").unit("百万")
     assert _u3.spec["unit"] == "百万", _u3.spec.get("unit")
     for _bad in (None, "", "十", 42, 2e3):
         try:
-            eazy_data_viz.bar(df, x="大区", y="销售额").unit(_bad)
+            easy_data_viz.bar(df, x="大区", y="销售额").unit(_bad)
         except ValueError:
             pass
         else:
             raise AssertionError("unit(%r) 应当报错" % (_bad,))
     for _c in charts[:3]:
-        _c.spec["code"] = ('eazy_data_viz.%s(%s)' % (
+        _c.spec["code"] = ('easy_data_viz.%s(%s)' % (
             _c.spec["type"], "df, x=%r" % _c.spec["roles"].get("x")))
-    page = eazy_data_viz.dashboard(charts, cols=3, title="eazy_data_viz 前端测试")
+    page = easy_data_viz.dashboard(charts, cols=3, title="easy_data_viz 前端测试")
     return page.to_html()
 
 
@@ -486,7 +485,7 @@ def main():
         "--hide-scrollbars", "--virtual-time-budget=9000",
         "--window-size=1500,1400", "--dump-dom",
         "--allow-file-access-from-files",
-        "--user-data-dir=" + os.path.join(tempfile.gettempdir(), "eazy_js_test_profile"),
+        "--user-data-dir=" + os.path.join(tempfile.gettempdir(), "easy_js_test_profile"),
         "--no-first-run", "--no-default-browser-check", "--disable-extensions",
         "file:///" + path.replace("\\", "/"),
     ]

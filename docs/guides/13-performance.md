@@ -7,7 +7,7 @@
 
 ```python
 from pathlib import Path
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.bar(df, x="大区", y="销售额")

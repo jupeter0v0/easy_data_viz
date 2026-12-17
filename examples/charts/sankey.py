@@ -3,11 +3,11 @@
 路径定义相邻的流向层级；边宽代表流量，不能把相邻层的金额再次相加。
 
 从仓库根目录运行：python -m examples.charts.sankey
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 
 def build():

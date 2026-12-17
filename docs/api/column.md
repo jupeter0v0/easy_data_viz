@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.column(**specs) -> dict
+easy_data_viz.column(**specs) -> dict
 ```
 
 ## 参数总览
@@ -25,7 +25,7 @@ eazy_data_viz.column(**specs) -> dict
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 edv.column(销售额="sum", 产品="unique")

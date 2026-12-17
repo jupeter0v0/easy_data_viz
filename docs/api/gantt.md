@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.gantt(
+easy_data_viz.gantt(
     data,
     task,
     start,
@@ -63,7 +63,7 @@ eazy_data_viz.gantt(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({
     "任务": ["需求确认", "业务验收"],

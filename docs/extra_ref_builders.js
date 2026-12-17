@@ -1,18 +1,18 @@
 /*!
- * eazy_data_viz 扩展图表 —— 参考实现（示例，供其他扩展文件模仿写法）
+ * easy_data_viz 扩展图表 —— 参考实现（示例，供其他扩展文件模仿写法）
  *
- * 注册方式：EazyViz.extraBuilders['<type>'] = function (spec, data, state, theme) -> ECharts option
- * 可用工具：U = EazyViz.core.util（见 docs/EXTRA_CHARTS.md）
+ * 注册方式：EasyViz.extraBuilders['<type>'] = function (spec, data, state, theme) -> ECharts option
+ * 可用工具：U = EasyViz.core.util（见 docs/EXTRA_CHARTS.md）
  *
- * 本文件在 eazy.js 之后加载（可选）；实际产品里的同名图表由 eazy_extra_a.js 提供。
+ * 本文件在 easy.js 之后加载（可选）；实际产品里的同名图表由 easy_extra_a.js 提供。
  */
 (function () {
   'use strict';
-  if (typeof window === 'undefined' || !window.EazyViz) return;
+  if (typeof window === 'undefined' || !window.EasyViz) return;
 
-  var EazyViz = window.EazyViz;
-  var U = EazyViz.core.util;
-  var B = EazyViz.extraBuilders;
+  var EasyViz = window.EasyViz;
+  var U = EasyViz.core.util;
+  var B = EasyViz.extraBuilders;
 
   function catsSorted(records, xdim, spec, data) {
     var ranker = U.catRanker(data, xdim);

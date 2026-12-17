@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.waterfall(
+easy_data_viz.waterfall(
     data,
     x,
     y=None,
@@ -73,7 +73,7 @@ eazy_data_viz.waterfall(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({"因素": ["新增门店", "老店增长", "退货冲减"], "变化": [45, 28, -16]})
 chart = edv.waterfall(df, x="因素", y="变化", sort="none", total=True)

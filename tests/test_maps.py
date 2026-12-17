@@ -9,7 +9,7 @@
 3. 静态参数校验的中文报错（列不存在、map 非法、min_value >= max_value、
    source == target、min_size >= max_size、配色 / 主题 / 聚合非法……）；
 4. 真实 HTML 产物：``to_html()`` / ``save()`` 里确实注入了
-   ``window.EAZY_MAPS`` 并加载了 ``eazy_map.js``（地图能渲染的前提）。
+   ``window.EASY_MAPS`` 并加载了 ``easy_map.js``（地图能渲染的前提）。
 """
 import io
 import json
@@ -22,9 +22,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pandas as pd  # noqa: E402
 
-import eazy_data_viz  # noqa: E402
-import eazy_data_viz.maps as maps  # noqa: E402
-from eazy_data_viz.maps import (  # noqa: E402
+import easy_data_viz  # noqa: E402
+import easy_data_viz.maps as maps  # noqa: E402
+from easy_data_viz.maps import (  # noqa: E402
     MAPS,
     geo_map,
     map_bubble,
@@ -35,9 +35,9 @@ from eazy_data_viz.maps import (  # noqa: E402
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAPS_DIR = os.path.join(ROOT, "eazy_data_viz", "assets", "maps")
+MAPS_DIR = os.path.join(ROOT, "easy_data_viz", "assets", "maps")
 
-DF = eazy_data_viz.sample_df(rows=600, seed=7)
+DF = easy_data_viz.sample_df(rows=600, seed=7)
 
 # 飞线用的数据：起点 / 终点都是省份短名，能匹配中国地图
 FLOW = pd.DataFrame(
@@ -574,7 +574,7 @@ def t_beijing_map():
     assert spec["map"] == "beijing"
     assert "北京" in spec["title"]
     # 便捷封装 edv.beijing_map 等价于 map="beijing"
-    assert _spec(eazy_data_viz.beijing_map(BEIJING, "区", "销售额"))["map"] == "beijing"
+    assert _spec(easy_data_viz.beijing_map(BEIJING, "区", "销售额"))["map"] == "beijing"
     rows = chart.data["rows"]
     assert len(rows) == 5, rows
     # 未知区名不报错，但会给出提示
@@ -588,39 +588,39 @@ def t_beijing_map():
     assert _spec(map_flow(flow, "起点", "终点", "值", map="beijing"))["map"] == "beijing"
     # HTML 只注入 beijing，不注入 china
     html = chart.to_html()
-    assert '"beijing"' in html, "北京 GeoJSON 应被注入 window.EAZY_MAPS"
-    head = html.split("window.EAZY_DATA")[0]
+    assert '"beijing"' in html, "北京 GeoJSON 应被注入 window.EASY_MAPS"
+    head = html.split("window.EASY_DATA")[0]
     assert '"china"' not in head, "未使用 china 时不应注入 china 地图"
 
 
 # ---------------------------------------------------------------- HTML 产物
 def t_chart_html():
     html = geo_map(DF, "省份", "销售额").to_html()
-    assert len(html) > 1_000_000, "内联 HTML 应包含 echarts / eazy.js，实际 %d 字节" % len(html)
-    assert "window.EAZY_MAPS" in html, "页面必须注入 window.EAZY_MAPS"
+    assert len(html) > 1_000_000, "内联 HTML 应包含 echarts / easy.js，实际 %d 字节" % len(html)
+    assert "window.EASY_MAPS" in html, "页面必须注入 window.EASY_MAPS"
     assert '"china"' in html, "中国地图 GeoJSON 应被注入"
-    assert "eazy_map.js" in html, "地图运行时 eazy_map.js 应被内联/引入"
+    assert "easy_map.js" in html, "地图运行时 easy_map.js 应被内联/引入"
     assert "registerMap" in html, "运行时需要调用 echarts.registerMap"
     # 世界地图页只注入 world 也要能工作
     html_world = geo_map(WORLD, "国家", "GDP", map="world").to_html()
-    assert "window.EAZY_MAPS" in html_world and '"world"' in html_world
-    assert '"china"' not in html_world.split("window.EAZY_DATA")[0], "未使用的地图不应注入"
+    assert "window.EASY_MAPS" in html_world and '"world"' in html_world
+    assert '"china"' not in html_world.split("window.EASY_DATA")[0], "未使用的地图不应注入"
 
 
 def t_chart_save():
     chart = geo_map(DF, "省份", "销售额")
-    tmpdir = tempfile.mkdtemp(prefix="eazy_map_save_")
+    tmpdir = tempfile.mkdtemp(prefix="easy_map_save_")
     path = chart.save(os.path.join(tmpdir, "map.html"))
     assert os.path.isfile(path), path
     assert os.path.getsize(path) > 1_000_000
     with io.open(path, encoding="utf-8") as fh:
         html = fh.read()
     assert "<html" in html.lower()
-    assert "window.EAZY_MAPS" in html, "save() 产物也必须注入地图数据"
+    assert "window.EASY_MAPS" in html, "save() 产物也必须注入地图数据"
 
 
 def t_dashboard():
-    page = eazy_data_viz.dashboard(
+    page = easy_data_viz.dashboard(
         [
             geo_map(DF, "省份", "销售额", title="区域填色"),
             map_bubble(DF, "省份", "销售额", size="订单数", title="气泡"),
@@ -630,14 +630,14 @@ def t_dashboard():
         cols=2,
         title="地图看板",
     )
-    tmpdir = tempfile.mkdtemp(prefix="eazy_map_dash_")
+    tmpdir = tempfile.mkdtemp(prefix="easy_map_dash_")
     path = page.save(os.path.join(tmpdir, "dash.html"))
     assert os.path.isfile(path)
     assert os.path.getsize(path) > 1_500_000
     with io.open(path, encoding="utf-8") as fh:
         html = fh.read()
     assert '"china"' in html and '"world"' in html, "看板里两种地图的 GeoJSON 都应注入"
-    assert html.count("eazy-chart") >= 4, "看板应有 4 个图表格子"
+    assert html.count("easy-chart") >= 4, "看板应有 4 个图表格子"
 
 
 def t_region_warning():

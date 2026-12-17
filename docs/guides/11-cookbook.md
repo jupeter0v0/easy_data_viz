@@ -3,7 +3,7 @@
 以下用同一份演示数据，可以保存成一张离线看板。
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 actual = edv.bullet(df, x="大区", actual="销售额", target_value=300_000,

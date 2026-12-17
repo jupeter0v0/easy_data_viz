@@ -3,11 +3,11 @@
 突出随时间变化的规模，单系列更容易阅读。
 
 从仓库根目录运行：python -m examples.charts.area
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 
 def build():

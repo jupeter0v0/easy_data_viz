@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.follow(default=None) -> Follow
+easy_data_viz.follow(default=None) -> Follow
 ```
 
 ## 参数总览
@@ -25,7 +25,7 @@ eazy_data_viz.follow(default=None) -> Follow
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 edv.dashboard(

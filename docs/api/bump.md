@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.bump(
+easy_data_viz.bump(
     data,
     x,
     y,
@@ -70,7 +70,7 @@ eazy_data_viz.bump(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.bump(df, x="月份", y="销售额", group="产品")

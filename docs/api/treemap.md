@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.treemap(
+easy_data_viz.treemap(
     data,
     path,
     value,
@@ -48,7 +48,7 @@ eazy_data_viz.treemap(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.treemap(df, path=["大区", "省份"], value="销售额")

@@ -18,9 +18,9 @@ import websocket
 CDP = "http://127.0.0.1:9222"
 DEFAULT_EXPR = """(function () {
   var out = { ready: null, charts: [], pageErrors: [] };
-  var root = document.querySelector('[data-eazy-ready]');
-  out.ready = root ? root.getAttribute('data-eazy-ready') : null;
-  var list = (window.EazyViz && EazyViz.charts) || [];
+  var root = document.querySelector('[data-easy-ready]');
+  out.ready = root ? root.getAttribute('data-easy-ready') : null;
+  var list = (window.EasyViz && EasyViz.charts) || [];
   for (var i = 0; i < list.length; i++) {
     var c = list[i];
     var item = { id: c.spec && c.spec.id, type: c.spec && c.spec.type };

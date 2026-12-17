@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.pie(
+easy_data_viz.pie(
     data,
     names,
     values=None,
@@ -58,7 +58,7 @@ eazy_data_viz.pie(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.pie(df, names="渠道", values="销售额", donut=True)

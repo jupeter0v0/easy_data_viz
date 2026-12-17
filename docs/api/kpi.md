@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.kpi(
+easy_data_viz.kpi(
     data=None,
     value=None,
     *,
@@ -53,7 +53,7 @@ eazy_data_viz.kpi(
 | `delta` | 涨跌幅（比例或绝对值） |
 | `delta_label` | 涨跌幅口径，如同比/环比 |
 | `inverse` | 越小越好时下降显绿 |
-| `target` | 目标数字；用于达成率及进度条。 |
+| `target` | 固定数值或可加总的目标列名。列目标跟随筛选重算，设置 compare 后按本期记录加总目标，迷你走势也只使用本期记录。 |
 | `target_label` | 目标标签，默认“目标” |
 | `spark` | 迷你走势数值列 |
 | `spark_x` | 迷你走势横轴列 |
@@ -83,7 +83,7 @@ eazy_data_viz.kpi(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({
     "年份": [2025, 2026, 2025, 2026],

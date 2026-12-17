@@ -14,7 +14,7 @@ ROOT = HERE.parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 DATA = Path(os.environ.get("EDV_SALES_CSV", HERE / "data" / "sales_demo.csv"))
 GROUP = "sales"
@@ -94,7 +94,7 @@ def charts_for(current):
 
 
 def main():
-    st.set_page_config(page_title="销售经营分析 · eazy_data_viz", layout="wide")
+    st.set_page_config(page_title="销售经营分析 · easy_data_viz", layout="wide")
     st.title("销售经营分析看板")
     st.caption("演示口径：先读本期与同期 KPI，再从区域和订单类型定位变化，最后核对明细。")
     try:

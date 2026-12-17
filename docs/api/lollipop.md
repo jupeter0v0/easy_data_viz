@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.lollipop(
+easy_data_viz.lollipop(
     data,
     x,
     y=None,
@@ -70,7 +70,7 @@ eazy_data_viz.lollipop(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.lollipop(df, x="大区", y="销售额")

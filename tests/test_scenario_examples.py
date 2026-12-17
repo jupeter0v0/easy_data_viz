@@ -35,7 +35,7 @@ def test_kpi_example_aligns_prior_months_and_keeps_link(monkeypatch, tmp_path):
     target = tmp_path / "kpi.html"
     board.save(str(target), inline=True)
     html = target.read_text(encoding="utf-8")
-    assert "去年同期销售额" in html and "data-eazy-metric" in html
+    assert "去年同期销售额" in html and "data-easy-metric" in html
 
 
 def test_sales_view_shifts_exact_calendar_window():

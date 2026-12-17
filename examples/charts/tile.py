@@ -3,11 +3,11 @@
 在紧凑视图里用色深区分地区规模，具体值看标签。
 
 从仓库根目录运行：python -m examples.charts.tile
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 
 def build():

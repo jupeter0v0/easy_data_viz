@@ -1,4 +1,4 @@
-"""eazy_data_viz 打包配置（pip install . / pip install -e .）。"""
+"""easy_data_viz 打包配置（pip install . / pip install -e .）。"""
 import io
 import os
 
@@ -13,13 +13,13 @@ def read(*parts):
 
 
 setup(
-    name="eazy_data_viz",
-    version="1.9.1",
+    name="easy_data_viz",
+    version="2.0.0",
     description="给 pandas 用的经营驾驶舱图表库（HTML / Streamlit）：交互图表、KPI、客户端下钻和联动",
     long_description=read("README.md"),
     long_description_content_type="text/markdown",
     license="MIT",
-    author="eazy_data_viz",
+    author="easy_data_viz",
     author_email="jupeter0v0@users.noreply.github.com",
     url="https://github.com/jupeter0v0/eazy_data_viz",
     project_urls={
@@ -27,15 +27,15 @@ setup(
         "问题反馈": "https://github.com/jupeter0v0/eazy_data_viz/issues",
     },
     python_requires=">=3.8",
-    packages=find_namespace_packages(include=["eazy_data_viz", "eazy_data_viz.*"]),
+    packages=find_namespace_packages(include=["easy_data_viz", "easy_data_viz.*"]),
     package_data={
-        "eazy_data_viz": ["assets/*.js", "assets/*.json", "assets/maps/*.json",
+        "easy_data_viz": ["assets/*.js", "assets/*.json", "assets/maps/*.json",
                           "gallery/*.html", "gallery/*.py", "fonts/*"],
     },
     include_package_data=True,
     install_requires=["pandas>=1.3"],
     extras_require={
-        "streamlit": ["streamlit>=1.50"],
+        "streamlit": ["streamlit>=1.68"],
         "notebook": ["ipython>=7"],
     },
     zip_safe=False,

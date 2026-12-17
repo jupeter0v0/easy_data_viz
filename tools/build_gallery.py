@@ -9,16 +9,16 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import eazy_data_viz as edv  # noqa: E402
-from eazy_data_viz.gallery.recipes import CATEGORIES, RECIPES  # noqa: E402
+import easy_data_viz as edv  # noqa: E402
+from easy_data_viz.gallery.recipes import CATEGORIES, RECIPES  # noqa: E402
 
-GALLERY_DIR = ROOT / "eazy_data_viz" / "gallery"
+GALLERY_DIR = ROOT / "easy_data_viz" / "gallery"
 EXAMPLE_DIR = ROOT / "examples" / "charts"
 
 STYLE = """
-.eazy-root{max-width:1460px;margin:auto}
-.eazy-appbar{padding:30px 24px 12px}
-.eazy-header-title{font-size:clamp(22px,4vw,36px);line-height:1.2;font-weight:700;white-space:normal}
+.easy-root{max-width:1460px;margin:auto}
+.easy-appbar{padding:30px 24px 12px}
+.easy-header-title{font-size:clamp(22px,4vw,36px);line-height:1.2;font-weight:700;white-space:normal}
 .gallery-tools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;
   align-items:end;padding:14px 18px;margin:12px 24px 2px;border:1px solid var(--pv-outline-var);
   border-radius:14px;background:var(--pv-surface-1);box-shadow:0 2px 6px rgba(0,0,0,.08)}
@@ -31,7 +31,7 @@ STYLE = """
 .gallery-tools :focus-visible{outline:2px solid var(--pv-primary);outline-offset:2px}
 .gallery-tools output{white-space:nowrap;margin:auto 0 8px;color:var(--pv-on-surface-var)}
 .gallery-empty{padding:16px 24px;color:var(--pv-on-surface-var)}
-.eazy-card[hidden],.eazy-section[hidden],.gallery-empty[hidden]{display:none!important}
+.easy-card[hidden],.easy-section[hidden],.gallery-empty[hidden]{display:none!important}
 .gallery-category{color:var(--pv-primary);font-size:15px}
 @media(max-width:600px){
   .gallery-tools{margin:12px;gap:8px;position:static}
@@ -43,8 +43,8 @@ CONTROLLER = """
 (function () {
   'use strict';
   const entries = __ENTRIES__;
-  const cards = Array.from(document.querySelectorAll('.eazy-grid > .eazy-card'));
-  const sections = Array.from(document.querySelectorAll('.eazy-grid > .eazy-section'));
+  const cards = Array.from(document.querySelectorAll('.easy-grid > .easy-card'));
+  const sections = Array.from(document.querySelectorAll('.easy-grid > .easy-section'));
   const filter = document.getElementById('gallery-category');
   const search = document.getElementById('gallery-query');
   const status = document.getElementById('gallery-status');
@@ -111,7 +111,7 @@ def make_gallery():
             "cards": order,
         })
     document = edv.dashboard(
-        *charts, title="eazy_data_viz · 选图 Gallery", cols=2, card_style="card", hints=True,
+        *charts, title="easy_data_viz · 选图 Gallery", cols=2, card_style="card", hints=True,
     ).to_html(inline=True)
     options = '<option value="">全部任务</option>' + "".join(
         f'<option value="{escape(cat)}">{escape(cat)}</option>' for cat in CATEGORIES
@@ -146,7 +146,7 @@ def example_text(case, name):
 {case.note}
 
 从仓库根目录运行：python -m examples.charts.{name}
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 

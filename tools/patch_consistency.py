@@ -4,7 +4,7 @@ import io
 import os
 import sys
 
-ROOT = r"F:\deepseek\eazy_data_viz"
+ROOT = r"F:\deepseek\easy_data_viz"
 OK = 0
 
 
@@ -30,7 +30,7 @@ def rep(path, old, new, count=1):
 
 # ---------------------------------------------------------------- A. height 默认值
 rep(
-    "eazy_data_viz/chart.py",
+    "easy_data_viz/chart.py",
     'def _base_spec(\n',
     '''# 各图表在「用户显式传 height=None」时使用的默认高度（与函数签名里的默认值保持一致）。
 _HEIGHT_DEFAULTS = {
@@ -46,14 +46,14 @@ def _base_spec(
 )
 
 rep(
-    "eazy_data_viz/chart.py",
+    "easy_data_viz/chart.py",
     '        "height": int(height or 380),',
     '        "height": int(height if height is not None else _HEIGHT_DEFAULTS.get(kind, 380)),',
 )
 
 # ---------------------------------------------------------------- B. max_rows 校验
 rep(
-    "eazy_data_viz/frame.py",
+    "easy_data_viz/frame.py",
     "def prepare(df, roles, max_rows=MAX_ROWS, max_cols=MAX_COLS,\n",
     '''def prepare(df, roles, max_rows=MAX_ROWS, max_cols=MAX_COLS,
     if max_rows is not None:
@@ -67,7 +67,7 @@ rep(
 
 # ---------------------------------------------------------------- C. charts_extra 参数校验
 rep(
-    "eazy_data_viz/charts_extra.py",
+    "easy_data_viz/charts_extra.py",
     'def _num_or_none(value):',
     '''def _num_param(value, name):
     """把用户显式传入的数值参数转成 float；不可转换时给出明确报错（不要静默变 None）。"""
@@ -88,7 +88,7 @@ def _num_or_none(value):''',
 )
 
 rep(
-    "eazy_data_viz/charts_extra.py",
+    "easy_data_viz/charts_extra.py",
     'targetValue=(_num_or_none(target_value) if target_value is not None else None),',
     'targetValue=_num_param(target_value, "target_value"),',
     count=2,
@@ -96,7 +96,7 @@ rep(
 
 # pareto 的 cum_fmt 报错文案
 rep(
-    "eazy_data_viz/charts_extra.py",
+    "easy_data_viz/charts_extra.py",
     "    _check_fmt(cum_fmt)",
     '''    try:
         _check_fmt(cum_fmt)
@@ -106,14 +106,14 @@ rep(
 
 # ---------------------------------------------------------------- D. group_kpi delta 语义（小数 -> 百分比）
 rep(
-    "eazy_data_viz/assets/eazy_extra_html.js",
+    "easy_data_viz/assets/easy_extra_html.js",
     "          Math.abs(delta).toFixed(1) + '%</div>') +",
     "          Math.abs(delta * 100).toFixed(1) + '%</div>') +",
 )
 
 # ---------------------------------------------------------------- E. radar 缺 y 时按记录数
 rep(
-    "eazy_data_viz/assets/eazy_extra_a.js",
+    "easy_data_viz/assets/easy_extra_a.js",
     """    var ycol = roles.y, cdim = roles.color;
     if (!xdim || !ycol || !rows.length) return U.emptyOption(theme);
 
@@ -129,7 +129,7 @@ rep(
 )
 
 rep(
-    "eazy_data_viz/assets/eazy_extra_a.js",
+    "easy_data_viz/assets/easy_extra_a.js",
     "      var ser = cdim && U.hasCol(data, cdim) ? g.keys[1] : (ycol || '数值');",
     "      var ser = cdim && U.hasCol(data, cdim) ? g.keys[1] : (countMode ? '记录数' : ycol);",
 )

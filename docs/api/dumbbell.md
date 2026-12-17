@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.dumbbell(
+easy_data_viz.dumbbell(
     data,
     x,
     y1,
@@ -73,7 +73,7 @@ eazy_data_viz.dumbbell(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({"产品": ["绿茶", "红茶"], "本期": [65, 48], "上期": [47, 42]})
 chart = edv.dumbbell(df, x="产品", y1="上期", y2="本期")

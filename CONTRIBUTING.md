@@ -1,10 +1,10 @@
-# 参与 eazy_data_viz 开发
+# 参与 easy_data_viz 开发
 
 在分支修改并通过 PR 提交。请把行为变化、复现步骤和实际跑过的验证写进 PR 描述。
 
 ```bash
 python -m pip install -e .
-python tests/test_eazy.py
+python tests/test_easy.py
 python tools/check_docs.py
 ```
 
@@ -13,8 +13,8 @@ python tools/check_docs.py
 | 修改内容 | 同步内容 |
 | --- | --- |
 | Python 公共接口 | `docs/api/`、签名检查、可运行示例、机器目录 |
-| Gallery 及图表教例 | `tools/build_gallery.py` 的源定义及两个生成的 HTML |
-| AI 写图工作流 | `.agents/skills/eazy-data-viz/` 与 `docs/AI_GUIDE.md` |
+| Gallery 及图表示例 | `tools/build_gallery.py` 的源定义及两个生成的 HTML |
+| AI 写图工作流 | `.agents/skills/easy-data-viz/` 与 `docs/AI_GUIDE.md` |
 | 新增 JS builder | [扩展契约](docs/EXTRA_CHARTS.md)、主题、空态和浏览器测试 |
 
 ```bash

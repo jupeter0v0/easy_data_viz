@@ -8,7 +8,7 @@
 | 按线路展示发出量 | `map_flow()` | 起点、终点、数值 |
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.geo_map(df, region="省份", value="销售额")

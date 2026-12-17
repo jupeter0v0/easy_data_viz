@@ -8,7 +8,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.switch(**kwargs)
+easy_data_viz.switch(**kwargs)
 ```
 
 ## 参数总览
@@ -34,11 +34,11 @@ eazy_data_viz.switch(**kwargs)
 **示例**：
 
 ```python
-amount = eazy_data_viz.switch(sale="金额", qty="数量", balance="余额")
-eazy_data_viz.show(
-    eazy_data_viz.kpi(df, value=amount, label="销售额", metric="sale", spark="金额", spark_x="月"),
-    eazy_data_viz.bar(df, x="月", y=amount),
-    eazy_data_viz.pie(df, names="大区", values=amount),
+amount = easy_data_viz.switch(sale="金额", qty="数量", balance="余额")
+easy_data_viz.show(
+    easy_data_viz.kpi(df, value=amount, label="销售额", metric="sale", spark="金额", spark_x="月"),
+    easy_data_viz.bar(df, x="月", y=amount),
+    easy_data_viz.pie(df, names="大区", values=amount),
 )
 ```
 
@@ -66,27 +66,27 @@ eazy_data_viz.show(
 
 ```python
 import pandas as pd
-import eazy_data_viz
+import easy_data_viz
 
 df = pd.DataFrame({"月": ["1月", "2月", "3月"],
                    "金额": [100, 200, 300],
                    "数量": [10, 20, 30],
                    "余额": [1000, 2000, 3000]})
-amount = eazy_data_viz.switch(sale="金额", qty="数量", bal="余额")
+amount = easy_data_viz.switch(sale="金额", qty="数量", bal="余额")
 
-k = eazy_data_viz.kpi(df, value=amount, label="指标", metric="sale", spark="金额", spark_x="月")
+k = easy_data_viz.kpi(df, value=amount, label="指标", metric="sale", spark="金额", spark_x="月")
 print(k.spec["switch"])      # {'value': {'sale': '金额', 'qty': '数量', 'bal': '余额'}}
 print(k.spec["roles"])       # {'value': '金额'}   ← Python 侧先用默认指标
 
-b = eazy_data_viz.bar(df, x="月", y=amount)
+b = easy_data_viz.bar(df, x="月", y=amount)
 print(b.spec["switch"])      # {'y': {'sale': '金额', …}}
 ```
 
 ### 示例 2：文本类指标（客户数 / 订单数）
 
 ```python
-who = eazy_data_viz.switch(cust="客户名称", order="订单号")
-eazy_data_viz.kpi(df, value=who, label="数量", agg="unique", spark_x="月")
+who = easy_data_viz.switch(cust="客户名称", order="订单号")
+easy_data_viz.kpi(df, value=who, label="数量", agg="unique", spark_x="月")
 ```
 
 ## 常见问题 / 注意事项
@@ -105,5 +105,5 @@ eazy_data_viz.kpi(df, value=who, label="数量", agg="unique", spark_x="月")
 
 ## 相关图表
 
-* [`kpi`](kpi.md) —— `metric=` 指定默认指标、卡片上的指标 chip
-* [`bar`](bar.md) / [`line`](line.md) / [`pie`](pie.md) —— 任何角色参数都可以接 switch
+* [`kpi`](../api/kpi.md) —— `metric=` 指定默认指标、卡片上的指标 chip
+* [`bar`](../api/bar.md) / [`line`](../api/line.md) / [`pie`](../api/pie.md) —— 任何角色参数都可以接 switch

@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.trend(
+easy_data_viz.trend(
     data,
     x,
     y,
@@ -62,7 +62,7 @@ eazy_data_viz.trend(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.trend(df, x="销售额", y="利润", color="产品")

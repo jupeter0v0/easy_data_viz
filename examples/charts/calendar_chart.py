@@ -3,11 +3,11 @@
 颜色代表每天的销售总额；没有记录的格子不一定代表销售额为零。
 
 从仓库根目录运行：python -m examples.charts.calendar_chart
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 
 def build():

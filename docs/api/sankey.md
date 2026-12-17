@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.sankey(
+easy_data_viz.sankey(
     data,
     source=None,
     target=None,
@@ -62,7 +62,7 @@ eazy_data_viz.sankey(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.sankey(df, source="渠道", target="产品", value="销售额")

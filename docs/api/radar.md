@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.radar(
+easy_data_viz.radar(
     data,
     x,
     y=None,
@@ -73,7 +73,7 @@ eazy_data_viz.radar(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({
     "指标": ["覆盖", "活跃", "复购"] * 2,

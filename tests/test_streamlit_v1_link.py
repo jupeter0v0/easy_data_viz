@@ -22,8 +22,8 @@ if str(ROOT) not in sys.path:
 APP = """
 import pandas as pd
 import streamlit as st
-import eazy_data_viz as edv
-from eazy_data_viz import streamlit_v2
+import easy_data_viz as edv
+from easy_data_viz import streamlit_v2
 
 # Exercise the exact fallback used when components v2 isn't available.
 streamlit_v2.is_available = lambda: False
@@ -106,14 +106,14 @@ def test_v1_link_recomputes_kpi_in_separate_show_calls(tmp_path):
                 source = frames.nth(0).content_frame
                 linked = frames.nth(1).content_frame
                 isolated = frames.nth(2).content_frame
-                value = ".eazy-kpi-value"
+                value = ".easy-kpi-value"
                 pw.expect(linked.locator(value)).to_have_text("190", timeout=30000)
                 pw.expect(isolated.locator(value)).to_have_text("190", timeout=30000)
                 # Resolve a pixel inside the bar from the live chart, then click
                 # its actual canvas. No test-only state setter drives the UI.
                 canvas = source.locator("canvas").first
                 north = canvas.evaluate("""node => {
-                  const chart = window.EazyViz.charts[0];
+                  const chart = window.EasyViz.charts[0];
                   const city = chart.ec.convertToPixel({seriesIndex: 0}, ['华北', 100]);
                   const box = node.getBoundingClientRect();
                   const host = chart.el.getBoundingClientRect();
@@ -121,7 +121,7 @@ def test_v1_link_recomputes_kpi_in_separate_show_calls(tmp_path):
                 }""")
                 canvas.click(position=north)
                 pw.expect(linked.locator(value)).to_have_text("120")
-                pw.expect(linked.locator(".eazy-kpi-delta")).to_contain_text("50.0%")
+                pw.expect(linked.locator(".easy-kpi-delta")).to_contain_text("50.0%")
                 pw.expect(isolated.locator(value)).to_have_text("190")
 
                 # The same rule is not relayed beyond a same-origin parent.
@@ -155,8 +155,8 @@ def test_v1_link_recomputes_kpi_in_separate_show_calls(tmp_path):
 
 
 def test_standalone_html_does_not_install_frame_broker():
-    import eazy_data_viz as edv
+    import easy_data_viz as edv
 
     html = edv.bar(edv.sample_df(12), x="大区", y="销售额", link="sales").to_html()
-    assert "__eazyV1SiblingLinks" not in html
+    assert "__easyV1SiblingLinks" not in html
     assert '"linkAcrossFrames":true' not in html

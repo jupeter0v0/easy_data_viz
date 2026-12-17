@@ -3,11 +3,11 @@
 每个月合计 100%，适合看结构迁移；看绝对规模请另配折线图。
 
 从仓库根目录运行：python -m examples.charts.area_pct
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 
 def build():

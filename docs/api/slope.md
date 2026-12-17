@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.slope(
+easy_data_viz.slope(
     data,
     x,
     y,
@@ -75,7 +75,7 @@ eazy_data_viz.slope(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({
     "产品": ["红茶", "绿茶", "红茶", "绿茶"],

@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.theme_river(
+easy_data_viz.theme_river(
     data,
     x,
     color,
@@ -60,7 +60,7 @@ eazy_data_viz.theme_river(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.theme_river(df, x="月份", color="产品", value="销售额")

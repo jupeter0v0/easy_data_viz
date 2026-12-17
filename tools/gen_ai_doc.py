@@ -2,7 +2,7 @@
 """生成组件库的机器可读 API 目录。
 
 输出：
-    docs/eazy_catalog.json   —— 机器可读（函数签名、参数、类型、示例）
+    docs/easy_catalog.json   —— 机器可读（函数签名、参数、类型、示例）
 
 AI_GUIDE.md 和 Agent Skill 单独维护，不由本脚本覆盖。
 
@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-import eazy_data_viz  # noqa: E402
+import easy_data_viz  # noqa: E402
 
 DOCS = os.path.join(ROOT, "docs")
 
@@ -39,10 +39,10 @@ GROUPS = [
 
 HELPERS = ["show", "dashboard", "Chart", "Dashboard", "sample_df", "help", "gallery",
            "set_palette", "palettes", "streamlit_dashboard", "streamlit_available",
-           "column", "follow", "column_table", "reset_columns", "cached", "clear_cache",
-           "cache_info", "use_cache", "suggest", "init_llm", "llm_config", "describe_dataframe"]
+           "column", "follow", "column_table", "reset_columns", "cockpit", "clear_cache",
+           "cache_info", "use_cache"]
 
-# 参数名的示例值（用 eazy_data_viz.sample_df() 的列）
+# 参数名的示例值（用 easy_data_viz.sample_df() 的列）
 EXAMPLE_LITERAL = {
     # 列名（字符串）
     "x": '"月份"', "y": '"销售额"', "y2": '"利润"', "color": '"产品"',
@@ -126,7 +126,7 @@ EXAMPLES = {
 
 def _example(name, sig):
     if name in EXAMPLES:
-        return "eazy_data_viz." + EXAMPLES[name]
+        return "easy_data_viz." + EXAMPLES[name]
     parts = []
     for pname, p in sig.parameters.items():
         if pname in POSITIONAL_SKIP:
@@ -145,7 +145,7 @@ def _example(name, sig):
             parts.append("%s=%s" % (pname, EXAMPLE_LITERAL[pname]))
             continue
         parts.append("%s=%s" % (pname, '"%s"' % pname if pname in COLUMN_PARAMS else "0"))
-    return "eazy_data_viz.%s(%s)" % (name, ", ".join(parts))
+    return "easy_data_viz.%s(%s)" % (name, ", ".join(parts))
 
 
 def _jsonable_default(d):
@@ -181,10 +181,10 @@ def describe(fn, name, *, include_example=True):
 def main():
     os.makedirs(DOCS, exist_ok=True)
     chart_index = {}
-    for fname in dir(eazy_data_viz):
+    for fname in dir(easy_data_viz):
         if fname.startswith("_"):
             continue
-        obj = getattr(eazy_data_viz, fname)
+        obj = getattr(easy_data_viz, fname)
         if inspect.isfunction(obj) and fname not in HELPERS:
             try:
                 chart_index[fname] = describe(obj, fname)
@@ -203,7 +203,7 @@ def main():
 
     helpers = {}
     for hname in HELPERS:
-        obj = getattr(eazy_data_viz, hname, None)
+        obj = getattr(easy_data_viz, hname, None)
         if obj is None:
             continue
         try:
@@ -211,42 +211,42 @@ def main():
         except (TypeError, ValueError):
             pass
     palettes = []
-    for pname in eazy_data_viz.palette.names():
-        p = eazy_data_viz.palette.get(pname)
+    for pname in easy_data_viz.palette.names():
+        p = easy_data_viz.palette.get(pname)
         palettes.append({k: p[k] for k in ("label", "desc", "best_for", "colors") if k in p})
 
     catalog = {
-        "name": "eazy_data_viz",
-        "version": getattr(eazy_data_viz, "__version__", "0"),
+        "name": "easy_data_viz",
+        "version": getattr(easy_data_viz, "__version__", "0"),
         "summary": "将 pandas 数据渲染为交互式 HTML 图表或 Streamlit 看板，支持浏览器端下钻与联动。",
         "install": "pip install -e .   # 或构建 wheel: python -m pip wheel . --no-deps",
         "quickstart": [
-            "import eazy_data_viz",
-            "df = eazy_data_viz.sample_df()                 # 或你自己的 DataFrame",
-            'chart = eazy_data_viz.bar(df, x="大区", y="销售额")',
-            'eazy_data_viz.dashboard(chart).save("dash.html")',
+            "import easy_data_viz",
+            "df = easy_data_viz.sample_df()                 # 或你自己的 DataFrame",
+            'chart = easy_data_viz.bar(df, x="大区", y="销售额")',
+            'easy_data_viz.dashboard(chart).save("dash.html")',
         ],
         "conventions": {
             "data": "常用图表接收 pandas.DataFrame；单值图和部分 KPI 也接受标量，详见各函数签名",
             "columns": "x/y/color/names/values 等参数都传【列名字符串】，不要传 Series 或 JSON",
-            "agg": list(eazy_data_viz.AGGS),
+            "agg": list(easy_data_viz.AGGS),
             "derived": 'kpi(df, metrics={"销售额": "销售额", "订单数": "订单数"}, '
                        'expr="销售额 / 订单数") 由其它指标算出的比率（客单价 / 吨均价 / 人均）；'
                        "分母可用 count 汇总或某列 unique 数，联动后按筛选结果重算",
-            "fmt": list(eazy_data_viz.FORMATS),
+            "fmt": list(easy_data_viz.FORMATS),
             "theme": ["light", "dark"],
-            "return": "所有图表函数返回 eazy_data_viz.Chart（.to_html() / .save(path) / .show()）",
-            "dashboard": "同一 Streamlit 页面中可分开 show；导出一个联动 HTML 用 eazy_data_viz.dashboard(c1, c2)",
+            "return": "所有图表函数返回 easy_data_viz.Chart（.to_html() / .save(path) / .show()）",
+            "dashboard": "同一 Streamlit 页面中可分开 show；导出一个联动 HTML 用 easy_data_viz.dashboard(c1, c2)",
             "drill": 'drill=["大区","省份"] 点击柱子逐级下钻',
             "link": 'link="g1" 同一页面、同一组名的图按联动方向筛选',
         },
         "palettes": palettes,
-        "default_palette": eazy_data_viz.palette.DEFAULT_PALETTE,
+        "default_palette": easy_data_viz.palette.DEFAULT_PALETTE,
         "groups": groups,
         "helpers": helpers,
         "chart_types": sorted(chart_index),
     }
-    jpath = os.path.join(DOCS, "eazy_catalog.json")
+    jpath = os.path.join(DOCS, "easy_catalog.json")
     with open(jpath, "w", encoding="utf-8", newline="\r\n") as f:
         json.dump(catalog, f, ensure_ascii=False, indent=1)
         f.write("\n")

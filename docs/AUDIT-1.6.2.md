@@ -1,4 +1,4 @@
-# eazy_data_viz 1.6.2 全项目审计与修复记录
+# easy_data_viz 1.6.2 全项目审计与修复记录
 
 > 审计目标：在框架继续长大之前「排雷」——把**代码、文档、逻辑、显示**四类问题一次性摊开，
 > 该修的修，修不了的写清楚原因，避免以后在错误的地基上加功能。
@@ -17,7 +17,7 @@
 | 领域 | chart-core / charts-extra-a / charts-extra-b / frame-maps / render-layout / metric-compare / js-core / js-render / js-extra / js-html-map / docs-consistency / visual-ux |
 | 结果 | 提交 128 条，确认 127 条（1 条判 refuted 后按文档口径改写） |
 | 修复 | 1.6.2 修掉 30 条；其余按「现在不做 / 需要设计变更」分类记录在第 4 节 |
-| 回归 | `test_eazy` 54 / `test_maps` 33 / `js_test` 137 / `js_test_15` 173 / `e2e_test` 42 / 浏览器探针 14 |
+| 回归 | `test_easy` 54 / `test_maps` 33 / `js_test` 137 / `js_test_15` 173 / `e2e_test` 42 / 浏览器探针 14 |
 
 审计只做三件事：**能不能画出正确的图**（数值、坐标、聚合）、**错误是不是可发现的**（报错 / `chart.warnings` / 控制台）、**文档与实现对得上吗**。
 
@@ -29,15 +29,15 @@
 
 | # | 问题 | 位置 | 修法 |
 | --- | --- | --- | --- |
-| 1 | `percent=True` 但没给 `color` 时所有柱子变成 0（分母只在有 color 时累加） | `assets/eazy.js` percent 分支 | Python 侧直接报错：`percent=True（百分比堆叠）需要 color 参数…想看单系列的构成请用 pie()/funnel()/treemap()`；JS 侧兜底 `val = ct ? val/ct*100 : val` |
-| 2 | `top_n` 的「其他」在没有 color 时恒为 0 / 柱状断线 | `assets/eazy.js` | 取值键改为 `otherCats[k] + SEP + (cdim ? sname : '')` |
-| 3 | 瀑布图负增量向上画，柱子与断口错位 | `assets/eazy_extra_main.js` | `bases.push(Math.min(cum, cum + d))` |
+| 1 | `percent=True` 但没给 `color` 时所有柱子变成 0（分母只在有 color 时累加） | `assets/easy.js` percent 分支 | Python 侧直接报错：`percent=True（百分比堆叠）需要 color 参数…想看单系列的构成请用 pie()/funnel()/treemap()`；JS 侧兜底 `val = ct ? val/ct*100 : val` |
+| 2 | `top_n` 的「其他」在没有 color 时恒为 0 / 柱状断线 | `assets/easy.js` | 取值键改为 `otherCats[k] + SEP + (cdim ? sname : '')` |
+| 3 | 瀑布图负增量向上画，柱子与断口错位 | `assets/easy_extra_main.js` | `bases.push(Math.min(cum, cum + d))` |
 | 4 | 瀑布图「合计」柱标签恒为 0 | 同上 | 单独维护 `vals` 数组，label 用真实值 |
-| 5 | 哑铃图下降项连接条浮在端点外 | `assets/eazy_extra_a.js` | `bases.push(Math.min(a, b))` |
+| 5 | 哑铃图下降项连接条浮在端点外 | `assets/easy_extra_a.js` | `bases.push(Math.min(a, b))` |
 | 6 | slope 图的 arms 用 `str(v)` 生成类目（`2024-01-01 00:00:00` / `2023.0`），与 records 的字符串对不上 → 整图无线 | `charts_extra.py` slope | 改用 `_frame.column_values()` 生成与数据一致的类目字符串 |
-| 7 | 桑基图用「值相等」判断自环，丢掉相邻层同名节点（华东→华东 300 消失） | `assets/eazy_extra_b.js` | 节点按 `层 + 分隔符 + 值` 唯一命名，相邻层同名本就不同节点 → 删掉自环判断，只过滤非有限/非正值 |
-| 8 | graph 图不写 `nodeDim`、不注册 `nodeMaps` → `link` 完全失效 | `assets/eazy.js` graph builder | 节点写 `nodeDim/nodeLayer/nodeValue` 并注册 `EazyViz.nodeMaps` |
-| 9 | 树图点「全部」根节点会把同组图筛成空 | `assets/eazy_extra_b.js` + `eazy.js` | 合成根写 `nodeDim: null`；`nodeInfoOf` 遇到显式 `null` 直接返回 null，不再落到 `treePathInfo` 兜底 |
+| 7 | 桑基图用「值相等」判断自环，丢掉相邻层同名节点（华东→华东 300 消失） | `assets/easy_extra_b.js` | 节点按 `层 + 分隔符 + 值` 唯一命名，相邻层同名本就不同节点 → 删掉自环判断，只过滤非有限/非正值 |
+| 8 | graph 图不写 `nodeDim`、不注册 `nodeMaps` → `link` 完全失效 | `assets/easy.js` graph builder | 节点写 `nodeDim/nodeLayer/nodeValue` 并注册 `EasyViz.nodeMaps` |
+| 9 | 树图点「全部」根节点会把同组图筛成空 | `assets/easy_extra_b.js` + `easy.js` | 合成根写 `nodeDim: null`；`nodeInfoOf` 遇到显式 `null` 直接返回 null，不再落到 `treePathInfo` 兜底 |
 | 10 | 时间列格式化成 `%Y-%m-%d %H:%M` 丢秒，同分钟多行被前端合并求和；一个 NaT 还会把整列拉回 `00:00` | `frame.py::column_values` | 按数据实际内容选择 `%Y-%m-%d` / `%H:%M` / `%H:%M:%S`，用 `notna()` 过滤 NaT |
 | 11 | 数值列含 ±inf 时 `to_json(allow_nan=False)` 抛错、整页白屏 | `frame.py::column_values` | 非有限值统一转 `None`（前端按缺失处理） |
 | 12 | 极小数（`1.23456e-05`）被固定 4 位小数舍成 0 | 同上 | `<1` 的数保留 6 位，其余 4 位 |
@@ -50,7 +50,7 @@
 | 14 | 全空/全文本数值列报「当前是文本，例如 []」 | 改报「列 X 里没有可用的数值（整列为空或全是文本）…」 |
 | 15 | `combo(df, None, …)` 生成标题「按 None」和单类目 `(空)` | 缺 x 校验列表加入 `combo` |
 | 16 | `combo(bar=[a, b])` 抛 `TypeError: cannot use 'list' as a set element` | 注解改 `str | None`，并显式报错「combo 的 bar 只能是一列」 |
-| 17 | `Chart.show()` 不打印 `chart.warnings`（只有 `Dashboard.show` 打印） | 写文件后逐条打印，前缀 `[eazy_data_viz 提示]` |
+| 17 | `Chart.show()` 不打印 `chart.warnings`（只有 `Dashboard.show` 打印） | 写文件后逐条打印，前缀 `[easy_data_viz 提示]` |
 | 18 | 汇总表模式下 `total/index/bar` 被静默忽略 | `table()` 追加 warning 说明 |
 | 19 | 旭日/树忽略 `sort`/`top_n` 却什么都不说 | 追加 warning「要控制顺序请先聚合排序」 |
 | 20 | `spark: bool` 注解与实现（列名）不符 | 改 `str | None` |
@@ -105,7 +105,7 @@
 ## 5. 回归矩阵（1.6.2）
 
 ```
-tests/test_eazy.py     PASS 54   （新增 t_audit_162：12 组断言覆盖本次修复）
+tests/test_easy.py     PASS 54   （新增 t_audit_162：12 组断言覆盖本次修复）
 tests/test_maps.py     PASS 33
 tests/js_test.py       JS PASS 137
 tests/js_test_15.py    JS PASS 173

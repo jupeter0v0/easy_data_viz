@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.candlestick(
+easy_data_viz.candlestick(
     data,
     date,
     open,
@@ -67,7 +67,7 @@ eazy_data_viz.candlestick(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({
     "日期": pd.to_datetime(["2026-01-05", "2026-01-06"]),

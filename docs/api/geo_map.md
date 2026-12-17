@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.geo_map(
+easy_data_viz.geo_map(
     data,
     region,
     value=None,
@@ -66,7 +66,7 @@ eazy_data_viz.geo_map(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.geo_map(df, region="省份", value="销售额", map="china")

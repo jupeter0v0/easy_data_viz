@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.matrix(
+easy_data_viz.matrix(
     data,
     columns=None,
     *,
@@ -44,7 +44,7 @@ eazy_data_viz.matrix(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.matrix(df, columns=["销售额", "利润", "订单数"])

@@ -3,7 +3,7 @@
 先用内置的模拟数据跑通，不需要 Excel、浏览器驱动或在线模型。
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.bar(df, x="大区", y="销售额", color="渠道", stack=True)

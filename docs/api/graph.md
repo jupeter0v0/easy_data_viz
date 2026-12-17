@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.graph(
+easy_data_viz.graph(
     data,
     source,
     target,
@@ -60,7 +60,7 @@ eazy_data_viz.graph(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.graph(df, source="大区", target="产品", value="订单数")

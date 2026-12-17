@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.line(
+easy_data_viz.line(
     data,
     x,
     y,
@@ -84,7 +84,7 @@ eazy_data_viz.line(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.line(df, x="月份", y="销售额", color="渠道")

@@ -3,11 +3,11 @@
 每根轴都是一种产品的平均销售额；避免把金额和百分比直接放在同一尺度。
 
 从仓库根目录运行：python -m examples.charts.radar
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 
 def build():

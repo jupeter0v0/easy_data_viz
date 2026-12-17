@@ -24,9 +24,8 @@ REQUIRED_SECTIONS = ("函数签名", "参数总览", "参数详解", "完整示�
 # 这些公共辅助入口在索引或专题指南中说明，不生成逐函数页。
 DOCUMENTED_ELSEWHERE = {
     "show", "dashboard", "sample_df", "help", "gallery", "set_palette", "palettes",
-    "streamlit_dashboard", "streamlit_available", "cached", "clear_cache",
+    "streamlit_dashboard", "streamlit_available", "clear_cache",
     "cache_info", "use_cache", "column_table", "reset_columns", "column_spec",
-    "init_llm", "llm_config", "describe_dataframe",
 }
 PARAM = re.compile(r"^\|\s*`(?:\*{1,2})?(\w+)`\s*\|", re.MULTILINE)
 EXAMPLE = re.compile(r"^## 完整示例\s*$.*?^```python\s*\n(.*?)^```\s*$",
@@ -35,7 +34,7 @@ EXAMPLE = re.compile(r"^## 完整示例\s*$.*?^```python\s*\n(.*?)^```\s*$",
 
 def api_functions():
     sys.path.insert(0, str(ROOT))
-    import eazy_data_viz as edv
+    import easy_data_viz as edv
 
     for name in dict.fromkeys(edv.__all__):
         obj = getattr(edv, name, None)
@@ -68,7 +67,7 @@ def check_page(name, func, run_examples=False):
         except SyntaxError as exc:
             problems.append("示例语法无效: " + str(exc))
         else:
-            if run_examples and name != "suggest":
+            if run_examples:
                 # 所有离线示例使用本地合成数据，不能污染仓库或打开浏览器。
                 cwd = os.getcwd()
                 with tempfile.TemporaryDirectory(prefix="edv-docs-") as directory:

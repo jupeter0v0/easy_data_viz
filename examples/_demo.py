@@ -10,7 +10,7 @@ if str(ROOT) not in sys.path:
 
 import pandas as pd
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 OUT = HERE / "output"
 YOY = {"年度": ["2025年", "2024年"], "period": "月份", "base_label": "2024年同期"}

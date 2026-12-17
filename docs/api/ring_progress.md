@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.ring_progress(
+easy_data_viz.ring_progress(
     percent,
     *,
     label=None,
@@ -40,7 +40,7 @@ eazy_data_viz.ring_progress(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 chart = edv.ring_progress(72.5, max=100, label="完成进度")
 chart.save("ring_progress.html")

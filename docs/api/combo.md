@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.combo(
+easy_data_viz.combo(
     data,
     x,
     bar=None,
@@ -58,7 +58,7 @@ eazy_data_viz.combo(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.combo(df, x="月份", bar="销售额", line="订单数")

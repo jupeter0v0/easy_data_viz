@@ -4,7 +4,7 @@
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({
     "年份": [2026, 2025, 2026, 2025],

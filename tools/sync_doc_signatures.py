@@ -59,7 +59,7 @@ def signature_text(name, func):
     elif result is inspect.Signature.empty:
         result = None
     suffix = " -> " + str(result) if result is not None else ""
-    target = "eazy_data_viz." + name
+    target = "easy_data_viz." + name
     short = target + "(" + ", ".join(parts) + ")" + suffix
     if len(short) <= 88:
         return short
@@ -99,7 +99,7 @@ def main(argv):
     check_only = "--check" in argv
     verbose = "--verbose" in argv
     sys.path.insert(0, ROOT)
-    import eazy_data_viz as edv
+    import easy_data_viz as edv
 
     changed, missing, skipped = [], [], []
     for name in dict.fromkeys(getattr(edv, "__all__", [])):

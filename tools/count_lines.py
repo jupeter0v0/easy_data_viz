@@ -62,7 +62,7 @@ def main(argv):
 
     total_files = sum(v[0] for v in groups.values())
     total_lines = sum(v[1] for v in groups.values())
-    print("eazy_data_viz 仓库行数统计  (root=%s)" % ROOT)
+    print("easy_data_viz 仓库行数统计  (root=%s)" % ROOT)
     print("-" * 56)
     for g in GROUP_ORDER:
         cnt, lines = groups[g]

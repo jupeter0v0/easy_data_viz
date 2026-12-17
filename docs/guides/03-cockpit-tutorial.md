@@ -3,7 +3,7 @@
 让首页回答三个问题：卖了多少、差异来自哪里、所选范围内怎么变化。下面的版本先不做登录、数据连接或复杂布局。
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 group = "sales"

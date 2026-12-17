@@ -3,8 +3,8 @@ import importlib
 import inspect
 from pathlib import Path
 
-import eazy_data_viz as edv
-from eazy_data_viz.gallery.recipes import RECIPES, select_recipes
+import easy_data_viz as edv
+from easy_data_viz.gallery.recipes import RECIPES, select_recipes
 from tools.build_gallery import make_gallery
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +39,7 @@ def test_all_copyable_recipes_and_examples_are_executable():
 
 def test_checked_in_offline_gallery_matches_generator():
     html = make_gallery()
-    files = [ROOT / "gallery.html", ROOT / "eazy_data_viz" / "gallery" / "gallery.html"]
+    files = [ROOT / "gallery.html", ROOT / "easy_data_viz" / "gallery" / "gallery.html"]
     assert all(f.read_text(encoding="utf-8") == html for f in files)
     assert 'id="gallery-query"' in html
     assert "<script src=" not in html

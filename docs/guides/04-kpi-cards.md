@@ -10,7 +10,7 @@
 | KPI 点击后切换图表指标 | KPI 的 `metric=` 配合下方图的 [`follow()`](../api/follow.md) |
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 kpi = edv.kpi(

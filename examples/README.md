@@ -32,5 +32,4 @@ python -m streamlit run examples/streamlit_app.py
 
 - [交互速览](streamlit_app.py)：最小应用，演示前端联动和可选的 Python 点击回调。
 - [完整销售驾驶舱](streamlit_sales_demo/README.md)：日历同期、明细、地图、堆叠结构和联动口径。
-- [在线选图演示](streamlit_suggest.py)：仅使用合成数据，主动点击后才调用 DeepSeek，需要 API Key。发送前可查看分析方向和数据说明，也能切换详细画像。生成的片段需要已有的 `df`。
-- [Agent Skill](../.agents/skills/eazy-data-viz/SKILL.md)：给编码 Agent 提供选图、写代码和验证流程。它不是 `edv.suggest()` 的另一种调用方式，不要求 DeepSeek Key。
+- [Agent Skill](../.agents/skills/easy-data-viz/SKILL.md)：给编码 Agent 提供选图、写代码和验证流程。

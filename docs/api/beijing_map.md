@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.beijing_map(data, region='区', value=None, **kwargs) -> Chart
+easy_data_viz.beijing_map(data, region='区', value=None, **kwargs) -> Chart
 ```
 
 ## 参数总览
@@ -27,7 +27,7 @@ eazy_data_viz.beijing_map(data, region='区', value=None, **kwargs) -> Chart
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({"区": ["朝阳区", "海淀区", "通州区"], "销售额": [32, 24, 18]})
 chart = edv.beijing_map(df, region="区", value="销售额")

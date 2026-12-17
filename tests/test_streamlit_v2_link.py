@@ -10,7 +10,7 @@ from test_streamlit_v1_link import ROOT, _chromium, _port, _wait_for_server
 APP = """
 import pandas as pd
 import streamlit as st
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 st.set_page_config(layout="wide")
 data = pd.DataFrame({
@@ -41,7 +41,7 @@ edv.streamlit_dashboard(bar("other"), key="other_bar")
 def test_v2_link_when_components_have_separate_mounts(tmp_path):
     pytest.importorskip("streamlit")
     pw = pytest.importorskip("playwright.sync_api")
-    import eazy_data_viz as edv
+    import easy_data_viz as edv
 
     if not edv.streamlit_available():
         pytest.skip("Streamlit components v2 unavailable")
@@ -66,12 +66,12 @@ def test_v2_link_when_components_have_separate_mounts(tmp_path):
                     executable_path=_chromium(), args=["--no-sandbox", "--disable-dev-shm-usage"])
                 page = browser.new_page(viewport={"width": 1350, "height": 1100})
                 page.goto(url)
-                hosts = page.locator("[data-eazy-ready='1']:not(html)")
+                hosts = page.locator("[data-easy-ready='1']:not(html)")
                 pw.expect(hosts).to_have_count(5, timeout=30000)
-                values = page.locator(".eazy-kpi-value")
+                values = page.locator(".easy-kpi-value")
                 pw.expect(values).to_have_text(["190", "190"])
                 page.wait_for_function("""() => {
-                  const bars = EazyViz.charts.filter(c => c.spec.type === 'bar' && c.spec.link === 'sales');
+                  const bars = EasyViz.charts.filter(c => c.spec.type === 'bar' && c.spec.link === 'sales');
                   return bars.length === 2 && bars[0].spec.id === bars[1].spec.id &&
                          bars[0].spec._linkSourceId !== bars[1].spec._linkSourceId;
                 }""")
@@ -80,7 +80,7 @@ def test_v2_link_when_components_have_separate_mounts(tmp_path):
                     canvas = hosts.nth(n).locator("canvas").first
                     canvas.scroll_into_view_if_needed()
                     position = canvas.evaluate("""(node, p) => {
-                      const chart = window.EazyViz.charts.find(c => c.el.contains(node));
+                      const chart = window.EasyViz.charts.find(c => c.el.contains(node));
                       const pixel = chart.ec.convertToPixel({seriesIndex: 0}, p);
                       const box = node.getBoundingClientRect();
                       const host = chart.el.getBoundingClientRect();
@@ -90,9 +90,9 @@ def test_v2_link_when_components_have_separate_mounts(tmp_path):
 
                 click_bar(0, "华北", 100)
                 pw.expect(values).to_have_text(["120", "190"])
-                pw.expect(page.locator(".eazy-kpi-delta").first).to_contain_text("50.0%")
+                pw.expect(page.locator(".easy-kpi-delta").first).to_contain_text("50.0%")
                 pw.expect(page.get_by_text("No click")).to_be_visible()
-                assert page.evaluate("""() => EazyViz.charts.filter(c => c.spec.type === 'bar' &&
+                assert page.evaluate("""() => EasyViz.charts.filter(c => c.spec.type === 'bar' &&
                     c.spec.link === 'sales').map(c => Object.keys(c.state.filters).length).sort()""") == [0, 1]
 
                 click_bar(4, "华南", 90)
@@ -105,7 +105,7 @@ def test_v2_link_when_components_have_separate_mounts(tmp_path):
                 # Dispatch the chart event for the callback regression to
                 # avoid racing ECharts animation immediately after reset.
                 hosts.nth(3).locator("canvas").first.evaluate("""node => {
-                  const chart = EazyViz.charts.find(c => c.el.contains(node));
+                  const chart = EasyViz.charts.find(c => c.el.contains(node));
                   chart.ec.trigger('click', {
                     componentType: 'series', name: '华南', seriesIndex: 0, value: 170
                   });

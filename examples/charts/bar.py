@@ -3,11 +3,11 @@
 用降序与 Top N 聚焦头部地区，横向排版给地名留空间。
 
 从仓库根目录运行：python -m examples.charts.bar
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 
 def build():

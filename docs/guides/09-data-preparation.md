@@ -4,7 +4,7 @@
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df().copy()
 df["日期"] = pd.to_datetime(df["日期"], errors="coerce")

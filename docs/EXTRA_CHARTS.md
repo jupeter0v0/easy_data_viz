@@ -7,12 +7,12 @@
 | `chart.py`、`charts_extra.py`、`maps.py` | 验证列和参数、声明 roles、构造 Chart；特殊类型可能另有预处理 |
 | `frame.py` | 列序列化、压缩、顺序、采样及缓存；数据的 `cols` 与 `rows` 必须对齐 |
 | `render.py` | 数据引用去重、页面结构和资源、布局、静态 HTML 与 Streamlit |
-| `assets/eazy.js` | 注册图表、浏览器事件、主题、KPI、下钻和分享组状态 |
-| `assets/eazy_extra_*.js` / `eazy_map.js` | 扩展图表与地图的渲染器 |
+| `assets/easy.js` | 注册图表、浏览器事件、主题、KPI、下钻和分享组状态 |
+| `assets/easy_extra_*.js` / `easy_map.js` | 扩展图表与地图的渲染器 |
 
 ## Builder 接口
 
-Canvas 图注册在 `EazyViz.extraBuilders[type]`，返回 ECharts option；HTML 图注册在 `EazyViz.htmlBuilders[type]`，返回标记字符串，锚点和标签等用户文本用 `U.esc()`。两者一般接受 `(spec, data, state, theme)`。参考已经实现的同类型图，再决定共享工具：`U.filteredRows()` 取筛选后行，`U.groupBy()` 做可重算聚合，`U.currentXDim()` 取下钻维度。
+Canvas 图注册在 `EasyViz.extraBuilders[type]`，返回 ECharts option；HTML 图注册在 `EasyViz.htmlBuilders[type]`，返回标记字符串，锚点和标签等用户文本用 `U.esc()`。两者一般接受 `(spec, data, state, theme)`。参考已经实现的同类型图，再决定共享工具：`U.filteredRows()` 取筛选后行，`U.groupBy()` 做可重算聚合，`U.currentXDim()` 取下钻维度。
 
 ## 联动契约
 

@@ -3,11 +3,11 @@
 使用库能识别的城市名称，气泡大小读销售额；不是把省区整体填色。
 
 从仓库根目录运行：python -m examples.charts.map_bubble
-由 tools/build_gallery.py 生成，请修改 eazy_data_viz/gallery/recipes.py。
+由 tools/build_gallery.py 生成，请修改 easy_data_viz/gallery/recipes.py。
 """
 from pathlib import Path
 
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 
 def build():

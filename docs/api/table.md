@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.table(
+easy_data_viz.table(
     data,
     columns=None,
     *,
@@ -43,7 +43,7 @@ eazy_data_viz.table(
 | `abs_height` | 将 `height` 作为包含标题等元素的组件总高度。 |
 | `theme` | 显示主题：`light` 或 `dark`。 |
 | `link` | 看板内联动组；字符串用于组名，`(组名, "in"/"out"/"both")` 指定方向。 |
-| `max_rows` | 嵌入的行数上限，`None` 使用此函数的默认上限。 |
+| `max_rows` | 单独的明细表默认嵌入 200 行。指定 link 或 groupby 后和图表一样，默认最多嵌入 200 万行。 |
 | `total` | 明细表渲染合计行，仅汇总显示出来的记录。 |
 | `index` | 最左侧序号列 |
 | `bar` | 单元格数据条 |
@@ -58,7 +58,7 @@ eazy_data_viz.table(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.table(df, columns=["日期", "大区", "产品", "销售额"], limit=12, total=True, bar="销售额")

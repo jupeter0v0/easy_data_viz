@@ -20,14 +20,14 @@ sys.path.insert(0, ROOT)
 
 import pandas as pd  # noqa: E402
 
-import eazy_data_viz as ev  # noqa: E402
-import eazy_data_viz.charts_extra as px  # noqa: E402
+import easy_data_viz as ev  # noqa: E402
+import easy_data_viz.charts_extra as px  # noqa: E402
 
-TMP = os.path.join(tempfile.gettempdir(), "eazy_e2e_test")
+TMP = os.path.join(tempfile.gettempdir(), "easy_e2e_test")
 
 
 def find_chrome():
-    env = os.environ.get("EAZY_CHROME")
+    env = os.environ.get("EASY_CHROME")
     if env and os.path.exists(env):
         return env
     for cand in (
@@ -97,7 +97,7 @@ def build_charts():
 
 TEST_JS = r"""
 (function () {
-  var V = EazyViz, C = V.core, U = C.util;
+  var V = EasyViz, C = V.core, U = C.util;
   var charts = V.charts;
   function spec(i) { return charts[i].spec; }
   function st(i) { return charts[i].state; }
@@ -112,12 +112,12 @@ TEST_JS = r"""
 
   // ---------- 0. 页面自检 ----------
   P('charts', charts.length === 9, charts.length);
-  P('ready', document.documentElement.getAttribute('data-eazy-ready') === '1');
-  P('toolbar-text', document.querySelectorAll('[data-eazy-toolbar]').length >= 5,
-    document.querySelectorAll('[data-eazy-toolbar]').length);
-  P('wc-canvas', document.querySelectorAll('canvas.eazy-wc-canvas').length === 1);
-  P('palette-select-gone', document.querySelectorAll('[data-eazy-palette]').length === 0);
-  P('theme-btn', !!document.querySelector('[data-eazy-theme]'));
+  P('ready', document.documentElement.getAttribute('data-easy-ready') === '1');
+  P('toolbar-text', document.querySelectorAll('[data-easy-toolbar]').length >= 5,
+    document.querySelectorAll('[data-easy-toolbar]').length);
+  P('wc-canvas', document.querySelectorAll('canvas.easy-wc-canvas').length === 1);
+  P('palette-select-gone', document.querySelectorAll('[data-easy-palette]').length === 0);
+  P('theme-btn', !!document.querySelector('[data-easy-theme]'));
 
   // ---------- 1. 点柱状图 → 全组过滤 ----------
   click(0, '华东');
@@ -136,10 +136,10 @@ TEST_JS = r"""
   P('table-data-untouched', rows2 > 100, rows2);
 
   // ---------- 2. 点汇总表的格子 → 反向联动 ----------
-  var cellEl = charts[2].el.querySelector('[data-eazy-cell]');
-  P('table-cell-exists', !!cellEl, cellEl && cellEl.getAttribute('data-eazy-cell'));
+  var cellEl = charts[2].el.querySelector('[data-easy-cell]');
+  P('table-cell-exists', !!cellEl, cellEl && cellEl.getAttribute('data-easy-cell'));
   if (cellEl) {
-    var dim = cellEl.getAttribute('data-eazy-cell'), val = cellEl.getAttribute('data-eazy-val');
+    var dim = cellEl.getAttribute('data-easy-cell'), val = cellEl.getAttribute('data-easy-val');
     C.setLink('G', dim, val, charts[2]);
     P('cell-link', V.links['G'].sourceId === spec(2).id, V.links['G'].sourceId);
     P('cell-bar-follow', st(0).filters[dim] === val, JSON.stringify(st(0).filters));
@@ -200,11 +200,11 @@ TEST_JS = r"""
   P('drill-cleared', st(7).drill.length === 0, JSON.stringify(st(7).drill));
 
   // ---------- 6. 主题 / 配色 / 重置 ----------
-  var themeBtn = document.querySelector('[data-eazy-theme]');
+  var themeBtn = document.querySelector('[data-easy-theme]');
   P('theme-btn-alive', !!themeBtn);
   if (themeBtn) { themeBtn.click(); }
-  P('theme-dark', document.documentElement.getAttribute('data-eazy-theme') === 'dark'
-     || document.body.getAttribute('data-eazy-theme') === 'dark'
+  P('theme-dark', document.documentElement.getAttribute('data-easy-theme') === 'dark'
+     || document.body.getAttribute('data-easy-theme') === 'dark'
      || charts[0].theme.mode === 'dark' || charts[0].theme.bg !== '#ffffff',
      charts[0].theme.bg);
   if (themeBtn) { themeBtn.click(); }
@@ -215,7 +215,7 @@ TEST_JS = r"""
   P('palette-switch', opt.color && opt.color[0] === '#4e79a7', opt.color && opt.color[0]);
   C.setPalette(V.page.palette);
 
-  var resetBtn = document.querySelector('[data-eazy-reset]');
+  var resetBtn = document.querySelector('[data-easy-reset]');
   P('reset-btn', !!resetBtn);
   if (resetBtn) { resetBtn.click(); }
   P('reset-links', !V.links['G'] && !V.links['H'], JSON.stringify(V.links));
@@ -247,7 +247,7 @@ TEST_JS = r"""
 def main():
     chrome = find_chrome()
     if not chrome:
-        print("跳过：没有找到 Chrome（可用 EAZY_CHROME 指定路径）")
+        print("跳过：没有找到 Chrome（可用 EASY_CHROME 指定路径）")
         return 0
     os.makedirs(TMP, exist_ok=True)
     html = ev.dashboard(build_charts(), cols=3, title="E2E 联动复盘").to_html()

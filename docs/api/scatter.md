@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.scatter(
+easy_data_viz.scatter(
     data,
     x,
     y,
@@ -62,7 +62,7 @@ eazy_data_viz.scatter(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.scatter(df, x="销售额", y="利润", color="渠道")

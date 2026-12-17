@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.map_flow(
+easy_data_viz.map_flow(
     data,
     source,
     target,
@@ -61,7 +61,7 @@ eazy_data_viz.map_flow(
 
 ```python
 import pandas as pd
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = pd.DataFrame({
     "起点": ["北京", "北京", "上海"],

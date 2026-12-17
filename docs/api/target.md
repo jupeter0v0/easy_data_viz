@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.target(
+easy_data_viz.target(
     data,
     x,
     actual,
@@ -72,7 +72,7 @@ eazy_data_viz.target(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.target(df, x="大区", actual="销售额", target_value=500_000)

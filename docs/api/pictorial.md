@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.pictorial(
+easy_data_viz.pictorial(
     data,
     x,
     y=None,
@@ -70,7 +70,7 @@ eazy_data_viz.pictorial(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.pictorial(df, x="产品", y="销售额")

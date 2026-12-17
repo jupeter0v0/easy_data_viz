@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.parallel(
+easy_data_viz.parallel(
     data,
     dims,
     *,
@@ -60,7 +60,7 @@ eazy_data_viz.parallel(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.parallel(df.head(80), dims=["销售额", "利润", "订单数"], color="大区")

@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.box(
+easy_data_viz.box(
     data,
     x=None,
     y=None,
@@ -46,7 +46,7 @@ eazy_data_viz.box(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.box(df, x="大区", y="销售额")

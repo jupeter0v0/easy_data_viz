@@ -6,6 +6,7 @@
 
 | 任务 | API |
 | --- | --- |
+| 一次生成联动看板 | [cockpit](cockpit.md) |
 | 业务指标、目标和进度 | [kpi](kpi.md) · [group_kpi](group_kpi.md) · [gauge](gauge.md) · [ring_progress](ring_progress.md) · [target](target.md) · [bullet](bullet.md) · [progress](progress.md) |
 | 时间与走势 | [line](line.md) · [area](area.md) · [area_pct](area_pct.md) · [combo](combo.md) · [sparkline](sparkline.md) · [theme_river](theme_river.md) · [calendar](calendar.md) · [gantt](gantt.md) · [candlestick](candlestick.md) |
 | 类目对比、排名和贡献 | [bar](bar.md) · [bar_pct](bar_pct.md) · [lollipop](lollipop.md) · [dumbbell](dumbbell.md) · [slope](slope.md) · [bump](bump.md) · [pareto](pareto.md) · [waterfall](waterfall.md) · [pictorial](pictorial.md) |
@@ -13,7 +14,7 @@
 | 分布与相关关系 | [scatter](scatter.md) · [trend](trend.md) · [quadrant](quadrant.md) · [histogram](histogram.md) · [box](box.md) · [heatmap](heatmap.md) · [matrix](matrix.md) · [radar](radar.md) · [parallel](parallel.md) |
 | 流向、网络和地图 | [sankey](sankey.md) · [graph](graph.md) · [geo_map](geo_map.md) · [beijing_map](beijing_map.md) · [map_bubble](map_bubble.md) · [map_flow](map_flow.md) |
 | 明细、文本 | [table](table.md) · [wordcloud](wordcloud.md) |
-| 指标配置与选型 | [column](column.md) · [follow](follow.md) · [suggest](suggest.md) |
+| 指标配置与选型 | [column](column.md) · [follow](follow.md) |
 
 ## 结果对象
 
@@ -44,7 +45,7 @@
 在离线 HTML 中验证组装：
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 by_region = edv.bar(df, x="大区", y="销售额", link=("sales", "out"))
@@ -56,7 +57,6 @@ edv.dashboard(kpi, by_region, cols=1, title="区域销售概览").save("sales.ht
 
 - 样例：`sample_df(rows=1500, seed=42)` 提供模拟销售明细；`help()` 打印速查表，`gallery()` 打开或启动画廊。
 - 配色：`palettes()` 查看可用方案；`set_palette(name)` 修改默认配色；看板也可单独指定 `palette=`。
-- 预处理缓存：`use_cache(enabled=True)`、`clear_cache(all_caches=False)`、`cache_info()` 管理项目的图表数据缓存；`cached` 优先使用 Streamlit 的数据缓存，不可用时回退到小容量的 Python LRU 缓存。详见[性能指南](../guides/13-performance.md)。
-- AI：要让 Agent 帮你写代码，先看 [Agent Skill](../AI_GUIDE.md)。只有你主动调用 [`suggest`](suggest.md)，项目的运行时才会把选图提示与数据说明发给配置的模型服务。
+- 图表缓存由 `use_cache()`、`clear_cache()`、`cache_info()` 管理，只影响当前库。
 
 实际安装版本与在线文档不符时，用 `inspect.signature(edv.bar)`（把 `bar` 换成实际函数名）确认入参。

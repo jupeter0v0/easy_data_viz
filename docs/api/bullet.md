@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.bullet(
+easy_data_viz.bullet(
     data,
     x,
     actual,
@@ -72,7 +72,7 @@ eazy_data_viz.bullet(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.bullet(df, x="大区", actual="销售额", target_value=500_000)

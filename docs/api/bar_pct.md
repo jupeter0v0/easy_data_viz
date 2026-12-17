@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.bar_pct(
+easy_data_viz.bar_pct(
     data,
     x,
     y,
@@ -72,7 +72,7 @@ eazy_data_viz.bar_pct(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.bar_pct(df, x="月份", y="销售额", color="渠道")

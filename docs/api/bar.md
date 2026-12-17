@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.bar(
+easy_data_viz.bar(
     data,
     x,
     y=None,
@@ -84,7 +84,7 @@ eazy_data_viz.bar(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.bar(df, x="大区", y="销售额", color="渠道", stack=True)

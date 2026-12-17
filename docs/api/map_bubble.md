@@ -5,7 +5,7 @@
 ## 函数签名
 
 ```python
-eazy_data_viz.map_bubble(
+easy_data_viz.map_bubble(
     data,
     region,
     value=None,
@@ -68,7 +68,7 @@ eazy_data_viz.map_bubble(
 ## 完整示例
 
 ```python
-import eazy_data_viz as edv
+import easy_data_viz as edv
 
 df = edv.sample_df()
 chart = edv.map_bubble(df, region="城市", value="销售额")
