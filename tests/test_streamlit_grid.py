@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from easy_data_viz.layout import parse_layout
-from easy_data_viz.streamlit_grid import placements
+from easy_data_viz.streamlit_grid import compact_rows, placements
 from test_streamlit_v1_link import _port, _wait_for_server, _chromium
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,12 +15,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_explicit_placement():
     plan = parse_layout(3, [[2, 3, 1, 4], [1, 1, 2, 1], [1, 3, 1, 4]], grid=(2, 6))
+    assert compact_rows(plan) is None
     assert list(placements(plan)) == [(1, 2, 1), (None, 1, 1), (2, 1, 4),
                                        (None, 1, 1), (0, 1, 4)]
     for bad in ([[0, 2, 1, 1]], [[1, 5, 1, 3]], [[1, 1, 1, 2], [1, 2, 2, 1]],
                 [[1, 1, False, 1]]):
         with pytest.raises(ValueError):
             parse_layout(len(bad), bad, grid=(2, 6))
+
+
+def test_compact_independent_rows():
+    cells = [[1, 1, 1, 4], [1, 5, 1, 4], [1, 9, 1, 4], [2, 9, 1, 4], [2, 1, 1, 8]]
+    assert compact_rows(parse_layout(5, cells, grid=(2, 12))) == [
+        (3, [(0, 1), (1, 1), (2, 1)]), (3, [(4, 2), (3, 1)])
+    ]
+    assert compact_rows(parse_layout(1, [[1, 4, 1, 5]], grid=(1, 12))) is None
 
 
 def test_native_grid(tmp_path):
@@ -61,7 +70,7 @@ def test_native_grid(tmp_path):
                 pw.expect(val).to_have_text("17.5万")
                 pw.expect(page.locator(".easy-chip")).to_have_count(2)
                 page.set_viewport_size({"width": 390, "height": 860})
-                page.wait_for_function("""() => EasyViz.charts.every(c => c.el.clientWidth < 390)
+                page.wait_for_function("""() => EasyViz.charts.every(c => 270 < c.el.clientWidth && c.el.clientWidth < 390)
                     && new Set(EasyViz.charts.map(c=>c.el.getBoundingClientRect().left)).size===1""")
                 pw.expect(val).to_have_text("17.5万")
                 page.locator("[data-easy-reset]").click()

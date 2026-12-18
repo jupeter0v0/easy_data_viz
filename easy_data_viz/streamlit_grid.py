@@ -1,4 +1,6 @@
 """Native Streamlit grid adapter. No Streamlit import during HTML export."""
+from math import gcd
+
 from . import render
 
 
@@ -21,6 +23,28 @@ def placements(plan):
                 while c < plan["cols"] and (r, c) not in occupied:
                     c += 1
                 yield None, 1, c-start
+
+
+def compact_rows(plan):
+    """Keep ratios but avoid narrow orphan cells when st.grid wraps on phones.
+
+    Only independent, fully occupied rows can be reduced. Gaps and row spans
+    need the original shared tracks.
+    """
+    rows = [[] for _ in range(plan["rows"])]
+    for i, (r, c, h, w) in enumerate(plan["cells"]):
+        if h != 1:
+            return None
+        rows[r].append((c, i, w))
+    result = []
+    for row in rows:
+        if sum(w for _, _, w in row) != plan["cols"]:
+            return None
+        unit = plan["cols"]
+        for _, _, w in row:
+            unit = gcd(unit, w)
+        result.append((plan["cols"] // unit, [(i, w // unit) for _, i, w in sorted(row)]))
+    return result
 
 
 def prepare_cell(fragment, cell):
@@ -75,6 +99,14 @@ def render_grid(charts, layout, direction, grid, *, title, desc, key, height, **
 
     def draw():
         if plan["mode"] == "span":
+            bands = compact_rows(plan)
+            if bands:
+                for columns, row in bands:
+                    container = native(columns)
+                    for index, width in row:
+                        with container.cell(column_span=width):
+                            place(index)
+                return
             container = native(plan["cols"])
             for index, rows, cols in placements(plan):
                 with container.cell(column_span=cols, row_span=rows):
